@@ -1,302 +1,906 @@
 ﻿<!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="scroll-smooth">
 
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <!-- after the existing probabilitas.css link -->
-    <link rel="stylesheet" href="css/probabilitas-ui.css">
-
-    <!-- after the existing probabilitas.js script -->
-    <script src="js/probabilitas-ui.js" defer></script>
-    
-    <title>Probabilitas · StatKit</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Probabilitas &amp; Bayes · Statistika UNPER</title>
     <meta name="description"
-        content="Kalkulator probabilitas: peluang dasar, probabilitas bersyarat, Teorema Bayes, distribusi binomial dan Poisson lengkap dengan langkah penyelesaian.">
-    <meta name="theme-color" content="#14362b">
+        content="Kalkulator probabilitas: peluang dasar, probabilitas bersyarat, Teorema Bayes, distribusi binomial dan Poisson lengkap dengan diagram Venn, visualisasi PMF, dan langkah penyelesaian." />
+    <meta name="theme-color" content="#00685f" />
 
-    <link rel="icon" href="images/favicon.ico" sizes="32x32">
-    <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
-    <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+    <link rel="icon" href="images/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="images/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="images/apple-touch-icon.png" />
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-        href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap"
-        rel="stylesheet">
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css" />
 
-    <link rel="stylesheet" href="css/probabilitas.css">
+    <!-- Tailwind Play CDN + konfigurasi (sebaris agar terbaca CDN saat dimuat) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            future: { hoverOnlyWhenSupported: true },
+            theme: {
+                extend: {
+                    colors: {
+                        "surface": "#f4f7fa",
+                        "on-surface": "#0f1f2e",
+                        "primary": "#00685f",
+                        "primary-container": "#008378",
+                        "secondary": "#4b41e1",
+                        "secondary-container": "#645efb",
+                        "tertiary-container": "#00855b",
+                        "error": "#ba1a1a"
+                    },
+                    fontFamily: {
+                        sans: ["Inter", "system-ui", "sans-serif"],
+                        display: ["Plus Jakarta Sans", "Inter", "system-ui", "sans-serif"],
+                        mono: ["JetBrains Mono", "ui-monospace", "monospace"]
+                    }
+                }
+            }
+        };
+    </script>
+
+    <!-- Gaya bersama dari statistika.css + gaya khusus probabilitas.css -->
+    <link rel="stylesheet" href="css/statistika.css" />
+    <link rel="stylesheet" href="css/probabilitas.css" />
+
     <script src="js/app.js" defer></script>
     <script src="js/probabilitas.js" defer></script>
+    <script>document.documentElement.classList.add('js')</script>
 </head>
 
-<body>
-    <a class="skip-link" href="#main">Lewati ke konten utama</a>
+<body id="top" class="flex min-h-screen flex-col bg-surface font-sans text-on-surface antialiased">
 
-    <!-- ============ HEADER & NAVIGASI ============ -->
+    <div id="scroll-progress" aria-hidden="true"
+        class="fixed left-0 top-0 z-[60] h-[3px] w-full origin-left bg-gradient-to-r from-primary via-teal-400 to-amber-400"
+        style="transform:scaleX(0)"></div>
+
+    <!-- ============ HEADER ============ -->
     <header class="site-header">
-        <div class="container">
-            <a class="brand" href="statistika.html" aria-label="StatKit, halaman utama">
-                <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
-                    <rect class="bm-tile" x=".5" y=".5" width="63" height="63" rx="14.5" />
-                    <g class="bm-bars">
-                        <rect x="8.5" y="45" width="7" height="6" rx="1.6" />
-                        <rect x="18.5" y="28" width="7" height="23" rx="1.6" />
-                        <rect x="28.5" y="18" width="7" height="33" rx="1.6" />
-                        <rect x="38.5" y="28" width="7" height="23" rx="1.6" />
-                        <rect x="48.5" y="45" width="7" height="6" rx="1.6" />
-                    </g>
-                    <path class="bm-halo" d="M5 50C17 50 22 14 32 14S47 50 59 50" />
-                    <path class="bm-curve" d="M5 50C17 50 22 14 32 14S47 50 59 50" />
-                </svg>
-                <span class="brand-text">
-                    <span class="brand-name">Stat<span>Kit</span></span>
-                    <span class="brand-sub">Statistika &amp; Probabilitas</span>
-                </span>
-            </a>
-            <nav class="main-nav" aria-label="Menu utama">
-                <a href="statistika.html">Statistika Deskriptif</a>
-                <a href="probabilitas.html" aria-current="page">Probabilitas</a>
-            </nav>
+        <div class="hdr-top">
+            <div class="wrap flex h-full items-center justify-between gap-3">
+                <a href="statistika.html" class="flex min-w-0 items-center gap-3 rounded-lg">
+                    <svg viewBox="0 0 40 40" class="h-10 w-10 shrink-0 rounded-full shadow-sm" aria-hidden="true">
+                        <defs>
+                            <linearGradient id="stat-grad-brand" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#00685f" />
+                                <stop offset="100%" stop-color="#00855b" />
+                            </linearGradient>
+                        </defs>
+                        <circle cx="20" cy="20" r="20" fill="url(#stat-grad-brand)" />
+                        <rect x="8.5" y="21" width="4.2" height="9.5" rx="1.4" fill="#fff" fill-opacity="0.45" />
+                        <rect x="14.7" y="15.5" width="4.2" height="15" rx="1.4" fill="#fff" fill-opacity="0.7" />
+                        <rect x="20.9" y="11.5" width="4.2" height="19" rx="1.4" fill="#fff" fill-opacity="0.95" />
+                        <rect x="27.1" y="18" width="4.2" height="12.5" rx="1.4" fill="#fff" fill-opacity="0.55" />
+                        <path d="M7.5 26.5 C13 26.5, 16 11.5, 22.5 11.5 C27.8 11.5, 29.8 24.5, 32.5 25.5" fill="none"
+                            stroke="#fbbf24" stroke-width="2.1" stroke-linecap="round" />
+                        <circle cx="22.5" cy="11.5" r="2.2" fill="#fbbf24" />
+                    </svg>
+                    <span class="flex min-w-0 flex-col">
+                        <span class="truncate font-display text-base font-bold leading-6 lg:text-lg">Statistika</span>
+                        <span class="truncate text-xs font-medium leading-4 text-primary">Universitas Perjuangan
+                            Tasikmalaya</span>
+                    </span>
+                </a>
+
+                <!-- Informasi Akademik -->
+                <ul class="hidden shrink-0 items-center gap-2 lg:flex xl:gap-8" aria-label="Informasi akademik">
+                    <li class="flex items-center gap-2" title="Program Studi: Teknik Informatika · Semester 3">
+                        <span
+                            class="flex h-9 w-9 items-center justify-center rounded-full border border-teal-200 bg-teal-50/70 text-primary"><i
+                                class="ph ph-graduation-cap text-base" aria-hidden="true"></i></span>
+                        <span
+                            class="sr-only text-xs leading-4 xl:not-sr-only xl:flex xl:flex-col xl:whitespace-nowrap"><span
+                                class="text-slate-600">Program Studi</span> <span class="font-semibold">Teknik
+                                Informatika · Semester 3</span></span>
+                    </li>
+                    <li class="flex items-center gap-2" title="Proyek Akademik: UTS Statistika · Kelompok 3">
+                        <span
+                            class="flex h-9 w-9 items-center justify-center rounded-full border border-teal-200 bg-teal-50/70 text-primary"><i
+                                class="ph ph-clipboard-text text-base" aria-hidden="true"></i></span>
+                        <span
+                            class="sr-only text-xs leading-4 xl:not-sr-only xl:flex xl:flex-col xl:whitespace-nowrap"><span
+                                class="text-slate-600">Proyek Akademik</span> <span class="font-semibold">UTS Statistika
+                                · Kelompok 3</span></span>
+                    </li>
+                </ul>
+
+                <button id="btn-toggle-mobile-menu" type="button" aria-expanded="false"
+                    aria-controls="mobile-dropdown-menu" aria-label="Buka menu navigasi"
+                    class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white transition-colors hover:bg-slate-50 lg:hidden">
+                    <i id="icon-hamburger" class="ph ph-list text-xl" aria-hidden="true"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Navigasi desktop (diisi dari NAV di js/probabilitas.js) -->
+        <nav class="hdr-nav hidden lg:block" aria-label="Menu utama">
+            <div class="wrap flex h-full items-center gap-4">
+                <div id="nav-desktop" class="flex items-center gap-2"></div>
+            </div>
+        </nav>
+
+        <!-- Navigasi mobile (accordion) -->
+        <div id="mobile-dropdown-menu" hidden data-open="false" class="lg:hidden">
+            <div class="wrap pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-4">
+                <nav id="nav-mobile" class="flex flex-col gap-2" aria-label="Menu navigasi mobile"></nav>
+            </div>
         </div>
     </header>
 
-    <main id="main" class="container" tabindex="-1">
-        <noscript>
-            <p class="alert" role="alert">Aplikasi ini membutuhkan JavaScript. Aktifkan JavaScript di browser Anda.</p>
-        </noscript>
+    <div id="mobile-menu-backdrop" data-open="false" class="fixed inset-0 z-40 bg-slate-900/35 lg:hidden" hidden></div>
 
-        <header class="page-header">
-            <span class="eyebrow">Modul 02 · Peluang &amp; Inferensi Bayesian</span>
-            <h1>Kalkulator Probabilitas</h1>
-            <p>Hitung peluang kejadian dasar, probabilitas bersyarat, Teorema Bayes, serta distribusi diskrit lengkap
-                dengan langkah penyelesaian dan interpretasi.</p>
-            <span class="format-badge">Format desimal: koma (0,3) atau titik (0.3)</span>
-        </header>
+    <!-- ============ KONTEN UTAMA ============ -->
+    <main id="main" class="wrap flex flex-1 flex-col gap-6 py-6 sm:gap-7 sm:py-8">
 
-        <div class="sub-nav" role="tablist" aria-label="Submenu probabilitas">
-            <button id="sub-dasar" type="button" data-sub="dasar" role="tab" aria-selected="true"
-                aria-controls="panel-dasar">A. Probabilitas Dasar</button>
-            <button id="sub-bayes" type="button" data-sub="bayes" role="tab" aria-selected="false"
-                aria-controls="panel-bayes">B. Bersyarat &amp; Bayes</button>
-            <button id="sub-distribusi" type="button" data-sub="distribusi" role="tab" aria-selected="false"
-                aria-controls="panel-distribusi">C. Distribusi (Bonus)</button>
-        </div>
+        <!-- ============ BANNER JUDUL ============ -->
+        <section aria-labelledby="judul-halaman"
+            class="relative isolate overflow-hidden rounded-2xl bg-gradient-to-br from-[#004f48] via-primary to-[#00776d] p-5 text-white shadow-[0_18px_40px_-18px_rgba(0,104,95,.65)] sm:p-7 lg:p-8">
 
-        <!-- ============ A. PROBABILITAS DASAR ============ -->
-        <div id="panel-dasar" class="panel layout" role="tabpanel" aria-labelledby="sub-dasar">
-            <form id="form-dasar" class="card" novalidate aria-labelledby="judul-dasar">
-                <h2 id="judul-dasar">Parameter Kejadian</h2>
-                <p class="card-desc">Nilai bawaan sesuai contoh kasus UTS: P(A) = 0,3 dan P(B) = 0,4 (saling lepas).</p>
+            <!-- Ilustrasi peluang: dua dadu dan koin (statis). Disembunyikan di layar kecil agar tidak berdempetan dengan lencana -->
+            <svg class="pointer-events-none absolute right-6 top-3 -z-10 hidden h-12 w-auto text-white opacity-25 sm:block lg:right-8 lg:top-6 lg:h-24 xl:h-36"
+                viewBox="0 0 192 126" fill="none" stroke="currentColor" stroke-width="5" aria-hidden="true">
+                <g transform="rotate(-12 46 80)">
+                    <rect x="14" y="48" width="64" height="64" rx="15" />
+                    <g fill="currentColor" stroke="none">
+                        <circle cx="31" cy="65" r="5.5" />
+                        <circle cx="46" cy="80" r="5.5" />
+                        <circle cx="61" cy="95" r="5.5" />
+                    </g>
+                </g>
+                <g transform="rotate(14 118 40)">
+                    <rect x="90" y="12" width="56" height="56" rx="13" />
+                    <g fill="currentColor" stroke="none">
+                        <circle cx="105" cy="27" r="5" />
+                        <circle cx="131" cy="27" r="5" />
+                        <circle cx="105" cy="53" r="5" />
+                        <circle cx="131" cy="53" r="5" />
+                    </g>
+                </g>
+                <circle cx="158" cy="94" r="28" />
+                <text x="158" y="104" text-anchor="middle" font-size="30" font-weight="700" fill="currentColor"
+                    stroke="none">½</text>
+            </svg>
 
-                <div class="field">
-                    <label for="input-pa">Probabilitas kejadian A — P(A)</label>
-                    <input id="input-pa" inputmode="decimal" autocomplete="off" enterkeyhint="done" value="0,3">
-                </div>
-                <div class="field">
-                    <label for="input-pb">Probabilitas kejadian B — P(B)</label>
-                    <input id="input-pb" inputmode="decimal" autocomplete="off" enterkeyhint="done" value="0,4">
-                </div>
-                <div class="field">
-                    <label for="select-relasi">Hubungan kedua kejadian</label>
-                    <select id="select-relasi">
-                        <option value="exclusive" selected>Saling lepas: P(A ∩ B) = 0</option>
-                        <option value="independent">Independen: P(A ∩ B) = P(A) × P(B)</option>
-                        <option value="custom">Umum / P(A ∩ B) diketahui</option>
-                    </select>
-                </div>
-                <div id="wrapper-pab" class="field" hidden>
-                    <label for="input-pab">Probabilitas irisan — P(A ∩ B)</label>
-                    <input id="input-pab" inputmode="decimal" autocomplete="off" enterkeyhint="done" value="0,1">
-                </div>
-                <div class="actions">
-                    <button id="btn-hitung-prob" type="submit" class="btn-primary">Hitung Peluang</button>
-                    <button id="btn-reset-prob" type="button" class="btn-secondary">Reset</button>
-                </div>
-                <p id="alert-prob" class="alert" role="alert" hidden></p>
-            </form>
+            <div class="grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-3 sm:items-start sm:gap-x-5">
+                <span
+                    class="col-start-1 row-start-1 flex h-12 w-12 items-center justify-center rounded-2xl bg-white/15 text-[26px] ring-1 ring-inset ring-white/25 backdrop-blur-sm sm:row-span-3 sm:h-14 sm:w-14 sm:text-[30px]"
+                    aria-hidden="true">
+                    <i class="ph ph-dice-five"></i>
+                </span>
 
-            <section class="card" aria-labelledby="judul-hasil-dasar">
-                <h2 id="judul-hasil-dasar">Hasil Perhitungan Probabilitas</h2>
-                <div class="kpi-grid">
-                    <div class="kpi"><span class="kpi-label">Kejadian P(A)</span><strong id="prob-pa">–</strong></div>
-                    <div class="kpi"><span class="kpi-label">Komplemen P(A')</span><strong id="prob-pac">–</strong>
+                <span
+                    class="col-start-2 row-start-1 inline-flex items-center gap-1.5 justify-self-start whitespace-nowrap rounded-full bg-amber-400 px-3 py-1 text-xs font-bold text-slate-900">
+                    <i class="ph ph-note-pencil text-[14px]" aria-hidden="true"></i>Soal UTS 2
+                </span>
+
+                <h1 id="judul-halaman"
+                    class="col-span-2 font-display text-[26px] font-bold leading-tight tracking-tight sm:col-span-1 sm:col-start-2 sm:text-[32px] lg:text-4xl text-balance">
+                    Probabilitas, Teorema Bayes &amp; Distribusi
+                </h1>
+
+                <p
+                    class="col-span-2 max-w-2xl text-sm leading-relaxed text-teal-50 sm:col-span-1 sm:col-start-2 sm:text-[15px] text-pretty">
+                    Hitung peluang kejadian tunggal, gabungan, peluang bersyarat, inferensi Teorema Bayes, serta
+                    distribusi diskrit Binomial &amp; Poisson lengkap dengan visualisasi dan langkah matematis.
+                </p>
+            </div>
+
+            <div
+                class="mt-5 flex flex-col items-start gap-3 border-t border-white/15 pt-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+                <!-- Chip fitur: turun ke baris berikutnya di layar sempit agar semuanya terlihat -->
+                <ul aria-label="Fitur utama" class="flex flex-wrap gap-2">
+                    <li
+                        class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-white/10 px-3 py-1 text-xs font-semibold ring-1 ring-inset ring-white/20">
+                        <i class="ph ph-intersect text-[14px]" aria-hidden="true"></i>Diagram Venn interaktif
+                    </li>
+                    <li
+                        class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-white/10 px-3 py-1 text-xs font-semibold ring-1 ring-inset ring-white/20">
+                        <i class="ph ph-git-fork text-[14px]" aria-hidden="true"></i>Teorema Bayes &amp; P(A|B)
+                    </li>
+                    <li
+                        class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-white/10 px-3 py-1 text-xs font-semibold ring-1 ring-inset ring-white/20">
+                        <i class="ph ph-chart-bar text-[14px]" aria-hidden="true"></i>PMF Binomial &amp; Poisson
+                    </li>
+                </ul>
+                <span class="text-xs font-medium text-teal-100">
+                    Mendukung desimal koma (<code class="font-mono text-white">0,3</code>) maupun titik (<code
+                        class="font-mono text-white">0.3</code>)
+                </span>
+            </div>
+        </section>
+
+        <!-- ============ BAGIAN A: PROBABILITAS DASAR ============ -->
+        <section id="dasar" data-reveal class="panel flex flex-col gap-6 p-5 sm:p-6" aria-labelledby="judul-dasar">
+            <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
+                <div class="flex items-center gap-3">
+                    <span class="ico-badge"><i class="ph ph-circles-three" aria-hidden="true"></i></span>
+                    <div>
+                        <h2 id="judul-dasar" class="font-display text-lg font-bold">A. Probabilitas Dasar (Kejadian A
+                            &amp; B)</h2>
+                        <p class="text-xs text-slate-500">Peluang komplemen, irisan P(A ∩ B), gabungan P(A ∪ B), dan
+                            diagram Venn</p>
                     </div>
-                    <div class="kpi"><span class="kpi-label">Kejadian P(B)</span><strong id="prob-pb">–</strong></div>
-                    <div class="kpi"><span class="kpi-label">Komplemen P(B')</span><strong id="prob-pbc">–</strong>
-                    </div>
-                    <div class="kpi kpi-highlight"><span class="kpi-label">Gabungan P(A ∪ B)</span><strong
-                            id="prob-union">–</strong></div>
-                    <div class="kpi"><span class="kpi-label">Irisan P(A ∩ B)</span><strong id="prob-inter">–</strong>
-                    </div>
                 </div>
-                <div class="status">
-                    <span id="chip-lepas">Saling lepas: –</span>
-                    <span id="chip-independen">Independen: –</span>
+                <div class="flex flex-wrap items-center gap-2">
+                    <span id="chip-lepas"
+                        class="rounded-full border border-teal-200 bg-teal-50 px-2.5 py-1 text-xs font-semibold text-primary">Saling
+                        lepas: –</span>
+                    <span id="chip-independen"
+                        class="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-600">Independen:
+                        –</span>
+                    <button id="btn-preset-dasar" type="button" class="btn btn-sm btn-tint">
+                        <i class="ph ph-lightning text-[14px]" aria-hidden="true"></i><span>Kasus UTS</span>
+                    </button>
                 </div>
-                <h3>Langkah penyelesaian</h3>
-                <pre id="formula-walkthrough" tabindex="0" aria-label="Langkah penyelesaian, dapat digulir">–</pre>
-            </section>
-        </div>
+            </div>
 
-        <!-- ============ B. BERSYARAT & BAYES ============ -->
-        <div id="panel-bayes" class="panel" role="tabpanel" aria-labelledby="sub-bayes" hidden>
-            <section class="card" aria-labelledby="judul-cond">
-                <h2 id="judul-cond">1. Probabilitas Bersyarat P(A | B)</h2>
-                <p class="formula">P(A | B) = P(A ∩ B) / P(B), dengan syarat P(B) &gt; 0</p>
-                <form id="form-cond" class="cond-grid" novalidate>
-                    <div class="field">
-                        <label for="input-cond-ab">Probabilitas irisan P(A ∩ B)</label>
-                        <input id="input-cond-ab" inputmode="decimal" autocomplete="off" enterkeyhint="done"
-                            value="0,12">
+            <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+                <!-- Kolom Form Input -->
+                <form id="form-dasar" class="flex flex-col gap-4 lg:col-span-5" novalidate>
+                    <div class="flex flex-col gap-2">
+                        <span class="text-xs font-semibold text-slate-500">Sifat hubungan kejadian</span>
+                        <div class="seg w-full" role="radiogroup" aria-label="Sifat hubungan kejadian">
+                            <label class="flex-1"><input type="radio" name="relasi-radio" value="exclusive" checked
+                                    class="sr-only" /><span class="w-full">Saling lepas</span></label>
+                            <label class="flex-1"><input type="radio" name="relasi-radio" value="independent"
+                                    class="sr-only" /><span class="w-full">Independen</span></label>
+                            <label class="flex-1"><input type="radio" name="relasi-radio" value="custom"
+                                    class="sr-only" /><span class="w-full">Irisan bebas</span></label>
+                        </div>
                     </div>
-                    <div class="field">
-                        <label for="input-cond-b">Probabilitas syarat P(B)</label>
-                        <input id="input-cond-b" inputmode="decimal" autocomplete="off" enterkeyhint="done" value="0,4">
+
+                    <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+                        <div class="flex flex-col gap-1.5">
+                            <div class="flex items-center justify-between">
+                                <label for="input-pa" class="text-xs font-semibold text-slate-700">Peluang P(A)</label>
+                                <span class="chip">0 – 1</span>
+                            </div>
+                            <input id="input-pa" data-slider="0,1,0.01" inputmode="decimal" autocomplete="off"
+                                value="0,3" class="prob-input" />
+                        </div>
+
+                        <div class="flex flex-col gap-1.5">
+                            <div class="flex items-center justify-between">
+                                <label for="input-pb" class="text-xs font-semibold text-slate-700">Peluang P(B)</label>
+                                <span class="chip">0 – 1</span>
+                            </div>
+                            <input id="input-pb" data-slider="0,1,0.01" inputmode="decimal" autocomplete="off"
+                                value="0,4" class="prob-input" />
+                        </div>
                     </div>
-                    <div class="cond-action">
-                        <button id="btn-cond" type="submit" class="btn-primary">Hitung P(A | B)</button>
+
+                    <div id="wrapper-pab" hidden
+                        class="flex flex-col gap-1.5 rounded-xl border border-teal-200/80 bg-teal-50/50 p-3.5">
+                        <div class="flex items-center justify-between">
+                            <label for="input-pab" class="text-xs font-semibold text-slate-700">Probabilitas Irisan
+                                P(A ∩ B)</label>
+                            <span class="text-[11px] font-semibold text-primary">Irisan diketahui</span>
+                        </div>
+                        <input id="input-pab" data-slider="0,1,0.01" inputmode="decimal" autocomplete="off" value="0,12"
+                            class="prob-input bg-white" />
+                    </div>
+
+                    <div id="alert-prob" role="alert" hidden
+                        class="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-800">
+                    </div>
+
+                    <div class="flex items-center gap-2.5 pt-1">
+                        <button id="btn-reset-prob" type="button" class="btn">Reset</button>
+                        <button id="btn-hitung-prob" type="submit" class="btn btn-primary flex-1 font-display">
+                            <i class="ph ph-calculator text-[17px]" aria-hidden="true"></i><span>Hitung
+                                probabilitas</span>
+                        </button>
+                    </div>
+
+                    <!-- Diagram Venn SVG -->
+                    <div class="mt-1 flex flex-col gap-2 rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-semibold text-slate-600">Diagram Venn</span>
+                            <span id="venn-mode-label" class="text-[11px] font-semibold text-primary">Saling Lepas
+                                (A ∩ B = ∅)</span>
+                        </div>
+                        <svg id="venn-svg" viewBox="0 0 400 132" class="mx-auto h-32 w-full max-w-md select-none"
+                            role="img" aria-label="Visualisasi Diagram Venn kejadian A dan B">
+                            <rect x="4" y="4" width="392" height="124" rx="12" fill="#ffffff" stroke="#cbd5e1"
+                                stroke-dasharray="4 4" stroke-width="1.2" />
+                            <text x="16" y="21" font-size="10.5" font-weight="600" fill="#64748b">S (Ruang Sampel =
+                                1)</text>
+                            <circle id="venn-ca" cx="128" cy="70" r="45" fill="#00685f" fill-opacity="0.16"
+                                stroke="#00685f" stroke-width="2" />
+                            <text id="venn-ta" x="128" y="65" text-anchor="middle" font-size="13" font-weight="700"
+                                fill="#00685f">A</text>
+                            <text id="venn-va" x="128" y="82" text-anchor="middle" font-size="11" font-weight="600"
+                                fill="#00685f">P(A)</text>
+
+                            <circle id="venn-cb" cx="272" cy="70" r="45" fill="#4b41e1" fill-opacity="0.14"
+                                stroke="#4b41e1" stroke-width="2" />
+                            <text id="venn-tb" x="272" y="65" text-anchor="middle" font-size="13" font-weight="700"
+                                fill="#4b41e1">B</text>
+                            <text id="venn-vb" x="272" y="82" text-anchor="middle" font-size="11" font-weight="600"
+                                fill="#4b41e1">P(B)</text>
+
+                            <!-- Label irisan: tampil/sembunyi lewat style.display (atribut hidden tidak berlaku di SVG) -->
+                            <text id="venn-vi" x="200" y="74" text-anchor="middle" font-size="11" font-weight="700"
+                                fill="#0f1f2e" style="display:none">∩</text>
+                        </svg>
                     </div>
                 </form>
-                <div class="result-banner">
-                    <span>Hasil P(A | B)</span>
-                    <strong id="res-cond">–</strong>
-                </div>
-                <p id="cond-interpretasi" class="interp-text"></p>
-                <p id="alert-cond" class="alert" role="alert" hidden></p>
-            </section>
 
-            <section class="card" aria-labelledby="judul-bayes">
-                <h2 id="judul-bayes">2. Teorema Bayes — Studi Kasus Filter Email Phishing</h2>
-                <p class="formula">P(Phishing | Ditandai) = [ P(Ditandai | Phishing) · P(Phishing) ] / P(Ditandai)</p>
-                <div class="layout">
-                    <form id="form-bayes" novalidate>
-                        <div class="field">
-                            <label for="input-prevalensi">Prevalensi email phishing — P(Phishing) (%)</label>
-                            <input id="input-prevalensi" inputmode="decimal" autocomplete="off" enterkeyhint="done"
-                                value="8">
+                <!-- Kolom Hasil & Langkah Matematis -->
+                <div class="flex flex-col gap-4 lg:col-span-7">
+                    <div class="stats stats-prob">
+                        <div class="cell">
+                            <div class="cl"><span>Kejadian A</span><span class="chip">P(A)</span></div>
+                            <strong id="prob-pa" class="cv">–</strong>
+                            <span class="cs">Peluang kejadian A</span>
                         </div>
-                        <div class="field">
-                            <label for="input-sensitivitas">Sensitivitas deteksi — P(Ditandai | Phishing) (%)</label>
-                            <input id="input-sensitivitas" inputmode="decimal" autocomplete="off" enterkeyhint="done"
-                                value="92">
+                        <div class="cell">
+                            <div class="cl"><span>Komplemen A</span><span class="chip">P(A')</span></div>
+                            <strong id="prob-pac" class="cv">–</strong>
+                            <span class="cs">1 − P(A)</span>
                         </div>
-                        <div class="field">
-                            <label for="input-fpr">False positive — P(Ditandai | Email normal) (%)</label>
-                            <input id="input-fpr" inputmode="decimal" autocomplete="off" enterkeyhint="done" value="3">
+                        <div class="cell">
+                            <div class="cl"><span>Kejadian B</span><span class="chip">P(B)</span></div>
+                            <strong id="prob-pb" class="cv">–</strong>
+                            <span class="cs">Peluang kejadian B</span>
                         </div>
-                        <div class="actions">
-                            <button id="btn-bayes" type="submit" class="btn-primary">Analisis Bayes</button>
-                            <button id="btn-reset-bayes" type="button" class="btn-secondary">Reset</button>
+                        <div class="cell">
+                            <div class="cl"><span>Komplemen B</span><span class="chip">P(B')</span></div>
+                            <strong id="prob-pbc" class="cv">–</strong>
+                            <span class="cs">1 − P(B)</span>
                         </div>
-                        <p id="alert-bayes" class="alert" role="alert" hidden></p>
+                        <div class="cell key col-span-2 sm:col-span-1">
+                            <div class="cl"><span>Gabungan</span><span class="chip">P(A ∪ B)</span></div>
+                            <strong id="prob-union" class="cv">–</strong>
+                            <span class="cs">A atau B terjadi</span>
+                        </div>
+                        <div class="cell key col-span-2 sm:col-span-1">
+                            <div class="cl"><span>Irisan</span><span class="chip">P(A ∩ B)</span></div>
+                            <strong id="prob-inter" class="cv">–</strong>
+                            <span class="cs">A dan B bersamaan</span>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col gap-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-semibold text-slate-600">Langkah penyelesaian matematis</span>
+                            <button type="button" data-copy-pre="formula-walkthrough" class="btn btn-sm">
+                                <i class="ph ph-copy text-[13px]" aria-hidden="true"></i><span>Salin langkah</span>
+                            </button>
+                        </div>
+                        <pre id="formula-walkthrough" tabindex="0" class="walkthrough-box">–</pre>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============ BAGIAN B1: PROBABILITAS BERSYARAT ============ -->
+        <section id="bersyarat" data-reveal class="panel flex flex-col gap-5 p-5 sm:p-6"
+            aria-labelledby="judul-bersyarat">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+                <div class="flex items-center gap-3">
+                    <span class="ico-badge"><i class="ph ph-git-fork" aria-hidden="true"></i></span>
+                    <div>
+                        <h2 id="judul-bersyarat" class="font-display text-lg font-bold">B1. Probabilitas Bersyarat P(A
+                            | B)</h2>
+                        <p class="text-xs text-slate-500">Peluang terjadinya kejadian A apabila kejadian B diketahui
+                            telah terjadi</p>
+                    </div>
+                </div>
+                <span class="rounded-lg bg-slate-100 px-3 py-1.5 font-mono text-xs font-semibold text-slate-700">
+                    P(A | B) = P(A ∩ B) / P(B)
+                </span>
+            </div>
+
+            <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+                <form id="form-cond" class="flex flex-col gap-4 lg:col-span-5" novalidate>
+                    <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+                        <div class="flex flex-col gap-1.5">
+                            <div class="flex items-center justify-between">
+                                <label for="input-cond-ab" class="text-xs font-semibold text-slate-700">Irisan P(A ∩
+                                    B)</label>
+                                <span class="chip">0 – 1</span>
+                            </div>
+                            <input id="input-cond-ab" data-slider="0,1,0.01" inputmode="decimal" autocomplete="off"
+                                value="0,12" class="prob-input" />
+                        </div>
+
+                        <div class="flex flex-col gap-1.5">
+                            <div class="flex items-center justify-between">
+                                <label for="input-cond-b" class="text-xs font-semibold text-slate-700">Syarat
+                                    P(B)</label>
+                                <span class="chip">&gt; 0</span>
+                            </div>
+                            <input id="input-cond-b" data-slider="0,1,0.01" inputmode="decimal" autocomplete="off"
+                                value="0,4" class="prob-input" />
+                        </div>
+                    </div>
+
+                    <div id="alert-cond" role="alert" hidden
+                        class="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-800">
+                    </div>
+
+                    <button id="btn-cond" type="submit" class="btn btn-primary font-display">
+                        <i class="ph ph-calculator text-[17px]" aria-hidden="true"></i><span>Hitung P(A | B)</span>
+                    </button>
+                </form>
+
+                <div class="flex flex-col gap-3 lg:col-span-7">
+                    <div class="stats stats-cond">
+                        <div class="cell key">
+                            <div class="cl"><span>Probabilitas Bersyarat</span><span class="chip">P(A | B)</span></div>
+                            <strong id="res-cond" class="cv">–</strong>
+                            <span class="cs">Rasio P(A ∩ B) terhadap P(B)</span>
+                        </div>
+                    </div>
+                    <p id="cond-interpretasi"
+                        class="rounded-xl border border-teal-200/70 bg-teal-50/50 px-4 py-3 text-xs leading-relaxed text-slate-700">
+                        Masukkan nilai P(A ∩ B) dan P(B) lalu tekan hitung.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============ BAGIAN B2: TEOREMA BAYES ============ -->
+        <section id="bayes" data-reveal class="panel flex flex-col gap-6 p-5 sm:p-6" aria-labelledby="judul-bayes">
+            <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
+                <div class="flex items-center gap-3">
+                    <span class="ico-badge"><i class="ph ph-tree-structure" aria-hidden="true"></i></span>
+                    <div>
+                        <h2 id="judul-bayes" class="font-display text-lg font-bold">B2. Kalkulator Teorema Bayes</h2>
+                        <p class="text-xs text-slate-500">Pembaruan probabilitas posterior berdasarkan bukti deteksi
+                            (Studi Kasus: Filter Phishing)</p>
+                    </div>
+                </div>
+                <button id="btn-preset-bayes" type="button" class="btn btn-sm btn-tint">
+                    <i class="ph ph-shield-check text-[14px]" aria-hidden="true"></i><span>Kasus Phishing UTS</span>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+                <!-- Input Bayes -->
+                <form id="form-bayes" class="flex flex-col gap-4 lg:col-span-5" novalidate>
+                    <div class="flex flex-col gap-1.5">
+                        <div class="flex items-center justify-between">
+                            <label for="input-prevalensi" class="text-xs font-semibold text-slate-700">Prevalensi
+                                Phishing — P(Phishing)</label>
+                            <span class="chip">Prior (%)</span>
+                        </div>
+                        <input id="input-prevalensi" data-slider="0,100,0.5" inputmode="decimal" autocomplete="off"
+                            value="8" class="prob-input" />
+                    </div>
+
+                    <div class="flex flex-col gap-1.5">
+                        <div class="flex items-center justify-between">
+                            <label for="input-sensitivitas" class="text-xs font-semibold text-slate-700">Sensitivitas
+                                — P(Ditandai | Phishing)</label>
+                            <span class="chip">True Positive (%)</span>
+                        </div>
+                        <input id="input-sensitivitas" data-slider="0,100,0.5" inputmode="decimal" autocomplete="off"
+                            value="92" class="prob-input" />
+                    </div>
+
+                    <div class="flex flex-col gap-1.5">
+                        <div class="flex items-center justify-between">
+                            <label for="input-fpr" class="text-xs font-semibold text-slate-700">False Positive —
+                                P(Ditandai | Normal)</label>
+                            <span class="chip">False Alarm (%)</span>
+                        </div>
+                        <input id="input-fpr" data-slider="0,100,0.5" inputmode="decimal" autocomplete="off" value="3"
+                            class="prob-input" />
+                    </div>
+
+                    <div id="alert-bayes" role="alert" hidden
+                        class="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-800">
+                    </div>
+
+                    <div class="flex items-center gap-2.5 pt-1">
+                        <button id="btn-reset-bayes" type="button" class="btn">Reset</button>
+                        <button id="btn-bayes" type="submit" class="btn btn-primary flex-1 font-display">
+                            <i class="ph ph-chart-line-up text-[17px]" aria-hidden="true"></i><span>Hitung &amp;
+                                interpretasi Bayes</span>
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Hasil Bayes -->
+                <div class="flex flex-col gap-4 lg:col-span-7">
+                    <div class="stats stats-bayes">
+                        <div class="cell">
+                            <div class="cl"><span>Total Email Ditandai</span><span class="chip">P(Ditandai)</span></div>
+                            <strong id="bayes-pflag" class="cv">–</strong>
+                            <span class="cs">Peluang sistem memberi peringatan</span>
+                        </div>
+                        <div class="cell key">
+                            <div class="cl"><span>Posterior Bayes</span><span class="chip">P(Phishing | Ditandai)</span>
+                            </div>
+                            <strong id="bayes-posterior" class="cv">–</strong>
+                            <span class="cs">Peluang benar phishing saat ditandai</span>
+                        </div>
+                    </div>
+
+                    <!-- Bilah Proporsi True Positive vs False Positive -->
+                    <div class="flex flex-col gap-2 rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5">
+                        <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold">
+                            <span id="legend-tp" class="text-primary">● Phishing benar (True Positive): –</span>
+                            <span id="legend-fp" class="text-amber-700">● Email normal (False Positive): –</span>
+                        </div>
+                        <div id="proportion-bar" class="flex h-3 w-full overflow-hidden rounded-full bg-slate-200"
+                            role="img" aria-label="Komposisi email yang ditandai sistem">
+                            <div id="bar-tp" class="h-full bg-primary transition-all duration-300" style="width: 50%">
+                            </div>
+                            <div id="bar-fp" class="h-full bg-amber-400 transition-all duration-300" style="width: 50%">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Frekuensi alami: 100 kotak = 1.000 email -->
+                    <div class="flex flex-col gap-3 rounded-xl border border-slate-200/80 bg-white p-3.5">
+                        <div class="flex flex-wrap items-center justify-between gap-1">
+                            <span class="text-xs font-semibold text-slate-600">Bayangkan 1.000 email</span>
+                            <span class="text-xs text-slate-500">1 kotak = 10 email. Arahkan kursor atau ketuk
+                                legenda.</span>
+                        </div>
+                        <div id="bayes-waffle" class="waffle" role="img"
+                            aria-label="Ilustrasi 1.000 email: phishing terdeteksi, alarm palsu, phishing lolos, dan email normal">
+                        </div>
+                        <div class="flex flex-wrap gap-1.5">
+                            <button type="button" class="wf-chip" data-hl="tp" aria-pressed="false"
+                                style="--c:#00685f"><i class="wf-dot"></i>Phishing terdeteksi <b
+                                    id="wf-tp">–</b></button>
+                            <button type="button" class="wf-chip" data-hl="fp" aria-pressed="false"
+                                style="--c:#fbbf24"><i class="wf-dot"></i>Alarm palsu <b id="wf-fp">–</b></button>
+                            <button type="button" class="wf-chip" data-hl="fn" aria-pressed="false"
+                                style="--c:#94a3b8"><i class="wf-dot"></i>Phishing lolos <b id="wf-fn">–</b></button>
+                            <button type="button" class="wf-chip" data-hl="tn" aria-pressed="false"
+                                style="--c:#cbd5e1"><i class="wf-dot"></i>Normal lolos <b id="wf-tn">–</b></button>
+                        </div>
+                    </div>
+
+                    <!-- Kotak Interpretasi -->
+                    <div class="rounded-xl border border-teal-200/80 bg-teal-50/60 p-3.5">
+                        <div class="mb-1 flex items-center gap-1.5 text-primary">
+                            <i class="ph ph-lightbulb text-base" aria-hidden="true"></i>
+                            <span class="text-xs font-bold">Interpretasi hasil analisis</span>
+                        </div>
+                        <p id="bayes-interpretasi" class="text-xs leading-relaxed text-slate-700">
+                            Tekan tombol hitung untuk melihat kesimpulan analitis Teorema Bayes.
+                        </p>
+                    </div>
+
+                    <div class="flex flex-col gap-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-semibold text-slate-600">Rincian langkah Teorema Bayes</span>
+                            <button type="button" data-copy-pre="bayes-walkthrough" class="btn btn-sm">
+                                <i class="ph ph-copy text-[13px]" aria-hidden="true"></i><span>Salin langkah</span>
+                            </button>
+                        </div>
+                        <pre id="bayes-walkthrough" tabindex="0" class="walkthrough-box">–</pre>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============ BAGIAN C: DISTRIBUSI DISKRIT ============ -->
+        <section id="distribusi" class="flex flex-col gap-5" aria-labelledby="judul-distribusi">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                    <h2 id="judul-distribusi" class="font-display text-lg font-bold">C. Distribusi Probabilitas Diskrit
+                    </h2>
+                    <span class="rounded-full bg-teal-50 px-2.5 py-0.5 text-xs font-semibold text-primary">Binomial
+                        &amp; Poisson</span>
+                </div>
+                <span class="text-xs text-slate-500">Dilengkapi grafik Fungsi Massa Probabilitas (PMF)
+                    interaktif</span>
+            </div>
+
+            <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+                <!-- C1. DISTRIBUSI BINOMIAL -->
+                <article id="binomial" data-reveal class="panel flex flex-col gap-5 p-5 sm:p-6">
+                    <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-4">
+                        <div class="flex items-center gap-3">
+                            <span class="ico-badge"><i class="ph ph-chart-bar" aria-hidden="true"></i></span>
+                            <div>
+                                <h3 class="font-display text-base font-bold">Distribusi Binomial</h3>
+                                <p class="font-mono text-xs text-primary">P(X = k) = C(n, k) · pᵏ · (1 − p)ⁿ⁻ᵏ</p>
+                            </div>
+                        </div>
+                        <span class="chip">B(n, p)</span>
+                    </div>
+
+                    <form id="form-bin" class="flex flex-col gap-3.5" novalidate>
+                        <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                            <div class="flex flex-col gap-1">
+                                <label for="input-bin-n" class="text-xs font-semibold text-slate-700">Percobaan
+                                    (n)</label>
+                                <input id="input-bin-n" data-slider="1,100,1" inputmode="numeric" value="10"
+                                    class="prob-input" />
+                            </div>
+                            <div class="flex flex-col gap-1">
+                                <label for="input-bin-p" class="text-xs font-semibold text-slate-700">Peluang
+                                    (p)</label>
+                                <input id="input-bin-p" data-slider="0,1,0.01" inputmode="decimal" value="0,5"
+                                    class="prob-input" />
+                            </div>
+                            <div class="flex flex-col gap-1">
+                                <label for="input-bin-k" class="text-xs font-semibold text-slate-700">Sukses (k)</label>
+                                <input id="input-bin-k" data-slider="0,100,1" inputmode="numeric" value="5"
+                                    class="prob-input" />
+                            </div>
+                        </div>
+
+                        <div id="alert-bin" role="alert" hidden
+                            class="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-800">
+                        </div>
+
+                        <button id="btn-bin" type="submit" class="btn btn-primary font-display">
+                            <i class="ph ph-calculator text-[17px]" aria-hidden="true"></i><span>Hitung distribusi
+                                Binomial</span>
+                        </button>
                     </form>
 
-                    <div class="results-col">
-                        <div class="kpi-grid kpi-grid-2">
-                            <div class="kpi">
-                                <span class="kpi-label">1. Probabilitas Email Ditandai Sistem — P(Ditandai)</span>
-                                <strong id="bayes-pflag">–</strong>
+                    <div class="stats stats-dist">
+                        <div class="cell key">
+                            <div class="cl"><span>Tepat k sukses</span><span class="chip">P(X = k)</span></div>
+                            <strong id="res-bin-eq" class="cv text-xl">–</strong>
+                        </div>
+                        <div class="cell">
+                            <div class="cl"><span>Kumulatif</span><span class="chip">P(X ≤ k)</span></div>
+                            <strong id="res-bin-le" class="cv text-xl">–</strong>
+                        </div>
+                        <div class="cell">
+                            <div class="cl"><span>Minimal k</span><span class="chip">P(X ≥ k)</span></div>
+                            <strong id="res-bin-ge" class="cv text-xl">–</strong>
+                        </div>
+                    </div>
+
+                    <!-- Grafik PMF Binomial -->
+                    <div class="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3">
+                        <div class="mb-1 flex items-center justify-between text-[11px] font-semibold text-slate-500">
+                            <span>Grafik PMF Binomial (sorot X = k)</span>
+                            <span id="bin-stats-summary" class="font-mono text-primary">μ = –, σ = –</span>
+                        </div>
+                        <div id="chart-bin" class="w-full"></div>
+                    </div>
+
+                    <p id="bin-interpretasi"
+                        class="rounded-xl border border-slate-200/80 bg-slate-50 px-3.5 py-3 text-xs leading-relaxed text-slate-700">
+                    </p>
+                </article>
+
+                <!-- C2. DISTRIBUSI POISSON -->
+                <article id="poisson" data-reveal class="panel flex flex-col gap-5 p-5 sm:p-6">
+                    <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-4">
+                        <div class="flex items-center gap-3">
+                            <span class="ico-badge"><i class="ph ph-wave-sine" aria-hidden="true"></i></span>
+                            <div>
+                                <h3 class="font-display text-base font-bold">Distribusi Poisson</h3>
+                                <p class="font-mono text-xs text-primary">P(X = k) = (λᵏ · e⁻λ) / k!</p>
                             </div>
-                            <div class="kpi kpi-highlight">
-                                <span class="kpi-label">2. Probabilitas Benar Phishing jika Ditandai — P(Phishing |
-                                    Ditandai)</span>
-                                <strong id="bayes-posterior">–</strong>
+                        </div>
+                        <span class="chip">Pois(λ)</span>
+                    </div>
+
+                    <form id="form-poi" class="flex flex-col gap-3.5" novalidate>
+                        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                            <div class="flex flex-col gap-1">
+                                <label for="input-poi-l" class="text-xs font-semibold text-slate-700">Rata-rata laju
+                                    (λ)</label>
+                                <input id="input-poi-l" data-slider="0,30,0.1" inputmode="decimal" value="4,2"
+                                    class="prob-input" />
+                            </div>
+                            <div class="flex flex-col gap-1">
+                                <label for="input-poi-k" class="text-xs font-semibold text-slate-700">Kejadian
+                                    diamati (k)</label>
+                                <input id="input-poi-k" data-slider="0,40,1" inputmode="numeric" value="4"
+                                    class="prob-input" />
                             </div>
                         </div>
 
-                        <div class="proportion-wrap">
-                            <div class="proportion-legend">
-                                <span class="legend-tp" id="legend-tp">● Phishing benar (True Positive): –</span>
-                                <span class="legend-fp" id="legend-fp">● Email normal (False Positive): –</span>
-                            </div>
-                            <div id="proportion-bar" class="proportion" role="img"
-                                aria-label="Komposisi email yang ditandai sistem">
-                                <div id="bar-tp" class="bar bar-tp" style="width:50%"></div>
-                                <div id="bar-fp" class="bar bar-fp" style="width:50%"></div>
-                            </div>
+                        <div id="alert-poi" role="alert" hidden
+                            class="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-800">
                         </div>
 
-                        <aside class="callout">
-                            <h3>Interpretasi hasil analisis</h3>
-                            <p id="bayes-interpretasi">Tekan Analisis Bayes untuk melihat interpretasi hasil.</p>
-                        </aside>
+                        <button id="btn-poi" type="submit" class="btn btn-primary font-display">
+                            <i class="ph ph-calculator text-[17px]" aria-hidden="true"></i><span>Hitung distribusi
+                                Poisson</span>
+                        </button>
+                    </form>
 
-                        <h3>Rincian langkah Teorema Bayes</h3>
-                        <pre id="bayes-walkthrough" tabindex="0" aria-label="Rincian langkah, dapat digulir">–</pre>
+                    <div class="stats stats-dist">
+                        <div class="cell key">
+                            <div class="cl"><span>Tepat k kejadian</span><span class="chip">P(X = k)</span></div>
+                            <strong id="res-poi-eq" class="cv text-xl">–</strong>
+                        </div>
+                        <div class="cell">
+                            <div class="cl"><span>Kumulatif</span><span class="chip">P(X ≤ k)</span></div>
+                            <strong id="res-poi-le" class="cv text-xl">–</strong>
+                        </div>
+                        <div class="cell">
+                            <div class="cl"><span>Minimal k</span><span class="chip">P(X ≥ k)</span></div>
+                            <strong id="res-poi-ge" class="cv text-xl">–</strong>
+                        </div>
                     </div>
-                </div>
-            </section>
-        </div>
 
-        <!-- ============ C. BONUS: DISTRIBUSI PROBABILITAS ============ -->
-        <div id="panel-distribusi" class="panel" role="tabpanel" aria-labelledby="sub-distribusi" hidden>
-            <section class="card" aria-labelledby="judul-bin">
-                <h2 id="judul-bin">Distribusi Binomial</h2>
-                <p class="formula">P(X = k) = C(n, k) · p<sup>k</sup> · (1 − p)<sup>n−k</sup></p>
-                <form id="form-bin" novalidate>
-                    <div class="field">
-                        <label for="input-bin-n">Jumlah percobaan (n)</label>
-                        <input id="input-bin-n" inputmode="numeric" autocomplete="off" enterkeyhint="done" value="10">
+                    <!-- Grafik PMF Poisson -->
+                    <div class="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3">
+                        <div class="mb-1 flex items-center justify-between text-[11px] font-semibold text-slate-500">
+                            <span>Grafik PMF Poisson (sorot X = k)</span>
+                            <span id="poi-stats-summary" class="font-mono text-primary">μ = –, σ = –</span>
+                        </div>
+                        <div id="chart-poi" class="w-full"></div>
                     </div>
-                    <div class="field">
-                        <label for="input-bin-p">Peluang sukses tiap percobaan (p)</label>
-                        <input id="input-bin-p" inputmode="decimal" autocomplete="off" enterkeyhint="done" value="0,5">
-                    </div>
-                    <div class="field">
-                        <label for="input-bin-k">Jumlah sukses yang diharapkan (k)</label>
-                        <input id="input-bin-k" inputmode="numeric" autocomplete="off" enterkeyhint="done" value="5">
-                    </div>
-                    <div class="actions">
-                        <button id="btn-bin" type="submit" class="btn-primary">Hitung Binomial</button>
-                    </div>
-                </form>
-                <div class="result-banner">
-                    <span>Peluang tepat k sukses — P(X = k)</span>
-                    <strong id="res-bin-eq">–</strong>
-                </div>
-                <div class="result-banner">
-                    <span>Peluang kumulatif — P(X ≤ k)</span>
-                    <strong id="res-bin-le">–</strong>
-                </div>
-                <p id="bin-interpretasi" class="interp-text"></p>
-                <p id="alert-bin" class="alert" role="alert" hidden></p>
-            </section>
 
-            <section class="card" aria-labelledby="judul-poi">
-                <h2 id="judul-poi">Distribusi Poisson</h2>
-                <p class="formula">P(X = k) = (λ<sup>k</sup> · e<sup>−λ</sup>) / k!</p>
-                <form id="form-poi" novalidate>
-                    <div class="field">
-                        <label for="input-poi-l">Rata-rata kejadian per interval (λ)</label>
-                        <input id="input-poi-l" inputmode="decimal" autocomplete="off" enterkeyhint="done" value="4,2">
+                    <p id="poi-interpretasi"
+                        class="rounded-xl border border-slate-200/80 bg-slate-50 px-3.5 py-3 text-xs leading-relaxed text-slate-700">
+                    </p>
+                </article>
+            </div>
+        </section>
+
+        <!-- ============ BAGIAN D: SIMULASI ============ -->
+        <section id="simulasi" data-reveal class="panel flex flex-col gap-6 p-5 sm:p-6"
+            aria-labelledby="judul-simulasi">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+                <div class="flex items-center gap-3">
+                    <span class="ico-badge"><i class="ph ph-dice-six" aria-hidden="true"></i></span>
+                    <div>
+                        <h2 id="judul-simulasi" class="font-display text-lg font-bold">D. Simulasi Eksperimen</h2>
+                        <p class="text-xs text-slate-500">Lempar koin atau dadu dan lihat frekuensi relatif mendekati
+                            peluang teoretis (hukum bilangan besar)</p>
                     </div>
-                    <div class="field">
-                        <label for="input-poi-k">Jumlah kejadian yang diamati (k)</label>
-                        <input id="input-poi-k" inputmode="numeric" autocomplete="off" enterkeyhint="done" value="4">
-                    </div>
-                    <div class="actions">
-                        <button id="btn-poi" type="submit" class="btn-primary">Hitung Poisson</button>
-                    </div>
-                </form>
-                <div class="result-banner">
-                    <span>Peluang tepat k kejadian — P(X = k)</span>
-                    <strong id="res-poi-eq">–</strong>
                 </div>
-                <div class="result-banner">
-                    <span>Peluang kumulatif — P(X ≤ k)</span>
-                    <strong id="res-poi-le">–</strong>
+                <span class="chip">Monte Carlo</span>
+            </div>
+
+            <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+                <div class="flex flex-col gap-4 lg:col-span-5">
+                    <div class="seg w-full" role="radiogroup" aria-label="Jenis eksperimen">
+                        <label class="flex-1"><input type="radio" name="sim-tipe" value="koin" checked
+                                class="sr-only" /><span class="w-full">Koin</span></label>
+                        <label class="flex-1"><input type="radio" name="sim-tipe" value="dadu" class="sr-only" /><span
+                                class="w-full">Dadu</span></label>
+                    </div>
+                    <div id="sim-target-wrap" hidden class="flex flex-col gap-1.5">
+                        <label for="sim-target" class="text-xs font-semibold text-slate-700">Mata dadu yang
+                            dihitung</label>
+                        <select id="sim-target" class="sel w-full">
+                            <option>1</option>
+                            <option>2</option>
+                            <option>3</option>
+                            <option>4</option>
+                            <option>5</option>
+                            <option selected>6</option>
+                        </select>
+                    </div>
+                    <div class="flex items-center gap-4 rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5">
+                        <div id="sim-face" class="sim-face" data-t="koin" aria-hidden="true">?</div>
+                        <p id="sim-info" class="text-xs leading-relaxed text-slate-700" aria-live="polite">Tekan salah
+                            satu tombol lempar untuk memulai simulasi.</p>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                        <button type="button" data-sim="1" class="btn btn-primary font-display">×1</button>
+                        <button type="button" data-sim="10" class="btn btn-tint">×10</button>
+                        <button type="button" data-sim="100" class="btn btn-tint">×100</button>
+                        <button type="button" data-sim="1000" class="btn btn-tint">×1.000</button>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <label for="sim-manual-n" class="sr-only">Jumlah percobaan manual</label>
+                        <input id="sim-manual-n" type="number" min="1" max="10000" step="1" inputmode="numeric"
+                            placeholder="Jumlah bebas (1 – 10.000)" class="prob-input flex-1" />
+                        <button id="btn-sim-manual" type="button" class="btn btn-tint shrink-0">
+                            <i class="ph ph-play text-[15px]" aria-hidden="true"></i>
+                            <span>Lempar</span>
+                        </button>
+                    </div>
+                    <button id="sim-reset" type="button" class="btn"><i class="ph ph-arrow-counter-clockwise"
+                            aria-hidden="true"></i><span>Ulangi dari awal</span></button>
                 </div>
-                <p id="poi-interpretasi" class="interp-text"></p>
-                <p id="alert-poi" class="alert" role="alert" hidden></p>
-            </section>
-        </div>
+
+                <div class="flex flex-col gap-4 lg:col-span-7">
+                    <div class="stats stats-dist">
+                        <div class="cell">
+                            <div class="cl"><span>Jumlah percobaan</span><span class="chip">n</span></div><strong
+                                id="sim-n" class="cv text-xl">0</strong>
+                        </div>
+                        <div class="cell key">
+                            <div class="cl"><span>Frekuensi relatif</span><span class="chip">f / n</span></div><strong
+                                id="sim-rel" class="cv text-xl">–</strong>
+                        </div>
+                        <div class="cell">
+                            <div class="cl"><span>Peluang teoretis</span><span class="chip">P</span></div><strong
+                                id="sim-teori" class="cv text-xl">–</strong>
+                        </div>
+                    </div>
+                    <div class="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3">
+                        <div class="mb-1 text-[11px] font-semibold text-slate-500">Konvergensi frekuensi relatif
+                            (sumbu-x logaritmik)</div>
+                        <div id="chart-sim" class="w-full"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
     </main>
 
-    <footer class="site-footer">
-        <p>StatKit · Mata Kuliah Statistika · Teknik Informatika · Universitas Perjuangan Tasikmalaya · 2026/2027</p>
+    <!-- ============ FOOTER ============ -->
+    <footer id="footer-kontak" class="mt-8 bg-[#0c1b27] text-slate-300">
+        <div class="wrap pb-24 pt-10 xl:pb-8">
+            <div class="grid grid-cols-1 gap-8 md:grid-cols-2 lg:gap-12">
+
+                <!-- Kolom 1: Identitas akademik -->
+                <div class="border-b border-slate-800 pb-8 md:border-b-0 md:pb-0">
+                    <h2 class="ft-h">Identitas akademik</h2>
+                    <ul class="mt-4 flex flex-col gap-3 text-left text-sm leading-relaxed text-slate-300">
+                        <li class="flex items-start gap-3">
+                            <i class="ph ph-graduation-cap mt-[3px] text-[16px] text-teal-400" aria-hidden="true"></i>
+                            <span>Teknik Informatika · Semester 3 (Kelompok 3)</span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <i class="ph ph-user mt-[3px] text-[16px] text-teal-400" aria-hidden="true"></i>
+                            <span>Dosen Pengampu: Teuku Mufizar, M.Kom</span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <i class="ph ph-book-open mt-[3px] text-[16px] text-teal-400" aria-hidden="true"></i>
+                            <span>UTS Statistika · TA 2026/2027 — Universitas Perjuangan Tasikmalaya</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Kolom 2: Navigasi modul utama -->
+                <div>
+                    <h2 class="ft-h">Navigasi modul</h2>
+                    <div class="mt-4 grid grid-cols-1 gap-5 sm:grid-cols-2">
+                        <div>
+                            <span class="ft-sub">Soal 1 · Statistik</span>
+                            <ul class="flex flex-col gap-1">
+                                <li><a href="statistika.html" class="ft-link flex items-center gap-2"><i
+                                            class="ph ph-caret-right text-xs text-teal-400"
+                                            aria-hidden="true"></i>Statistik Deskriptif</a></li>
+                            </ul>
+                        </div>
+                        <div>
+                            <span class="ft-sub">Soal 2 · Halaman ini</span>
+                            <ul class="flex flex-col gap-1">
+                                <li><a href="#dasar" class="ft-link flex items-center gap-2"><i
+                                            class="ph ph-caret-right text-xs text-teal-400"
+                                            aria-hidden="true"></i>Probabilitas Dasar</a></li>
+                                <li><a href="#bersyarat" class="ft-link flex items-center gap-2"><i
+                                            class="ph ph-caret-right text-xs text-teal-400"
+                                            aria-hidden="true"></i>Probabilitas Bersyarat</a></li>
+                                <li><a href="#bayes" class="ft-link flex items-center gap-2"><i
+                                            class="ph ph-caret-right text-xs text-teal-400"
+                                            aria-hidden="true"></i>Teorema Bayes</a></li>
+                                <li><a href="#distribusi" class="ft-link flex items-center gap-2"><i
+                                            class="ph ph-caret-right text-xs text-teal-400"
+                                            aria-hidden="true"></i>Binomial &amp; Poisson</a></li>
+                                <li><a href="#simulasi" class="ft-link flex items-center gap-2"><i
+                                            class="ph ph-caret-right text-xs text-teal-400"
+                                            aria-hidden="true"></i>Simulasi Koin &amp; Dadu</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <p class="mt-8 border-t border-slate-800 pt-6 text-center text-xs leading-relaxed text-slate-400">
+                © 2026 Aplikasi Statistika — Kelompok 3 Teknik Informatika Semester 3 · Universitas Perjuangan Tasikmalaya
+            </p>
+        </div>
     </footer>
 
+    <!-- Tombol kembali ke atas -->
+    <a id="btn-top" href="#top" aria-label="Kembali ke atas"
+        class="fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-[max(1.25rem,env(safe-area-inset-right))] z-40 flex h-11 w-11 items-center justify-center rounded-full bg-amber-400 text-slate-900 shadow-lg hover:bg-amber-300">
+        <i class="ph ph-arrow-up text-[19px]" aria-hidden="true"></i>
+    </a>
 </body>
 
 </html>

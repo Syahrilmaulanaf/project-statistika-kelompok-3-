@@ -1,320 +1,552 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="scroll-smooth">
 
 <head>
-    <meta charset="utf-8">
-    <!-- 1. in <head>: replace the viewport meta (enables iPhone safe-area for the bottom nav) -->
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-
-    <!-- 2. after the existing statistika.css link -->
-    <link rel="stylesheet" href="css/statistika-ui.css">
-
-    <!-- 3. after the existing statistika.js script -->
-    <script src="js/statistika-ui.js" defer></script>
-    <title>Statistika Deskriptif · StatKit</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Statistik Deskriptif · Statistika UNPER</title>
     <meta name="description"
-        content="Kalkulator statistika deskriptif: 14 ukuran statistik, histogram, boxplot, dan deteksi outlier dari data manual atau CSV.">
-    <meta name="theme-color" content="#14362b">
+        content="Kalkulator statistika deskriptif: 14 ukuran statistik, histogram, boxplot, tabel frekuensi, dan deteksi outlier dari data manual atau file CSV." />
+    <meta name="theme-color" content="#00685f" />
 
-    <link rel="icon" href="images/favicon.ico" sizes="32x32">
-    <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
-    <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+    <link rel="icon" href="images/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="images/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="images/apple-touch-icon.png" />
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-        href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap"
-        rel="stylesheet">
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css" />
 
-    <link rel="stylesheet" href="css/statistika.css">
+    <!-- Tailwind Play CDN + konfigurasi (harus tetap sebaris: dibaca CDN saat dimuat) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            future: { hoverOnlyWhenSupported: true },
+            theme: {
+                extend: {
+                    colors: {
+                        "surface": "#f4f7fa",
+                        "on-surface": "#0f1f2e",
+                        "primary": "#00685f",
+                        "primary-container": "#008378",
+                        "tertiary-container": "#00855b",
+                        "error": "#ba1a1a"
+                    },
+                    fontFamily: {
+                        sans: ["Inter", "system-ui", "sans-serif"],
+                        display: ["Plus Jakarta Sans", "Inter", "system-ui", "sans-serif"]
+                    }
+                }
+            }
+        };
+    </script>
+
+    <!-- Gaya halaman (CSS biasa, tanpa @apply) -->
+    <link rel="stylesheet" href="css/statistika.css" />
+
     <script src="js/app.js" defer></script>
     <script src="js/statistika.js" defer></script>
 </head>
 
-<body>
-    <a class="skip-link" href="#main">Lewati ke konten utama</a>
+<body id="top" class="flex min-h-screen flex-col bg-surface font-sans text-on-surface antialiased">
 
-    <!-- ============ HEADER & NAVIGASI ============ -->
+    <div id="scroll-progress" aria-hidden="true"
+        class="fixed left-0 top-0 z-[60] h-[3px] w-full origin-left bg-gradient-to-r from-primary via-teal-400 to-amber-400"
+        style="transform:scaleX(0)"></div>
+
+    <!-- ============ HEADER ============
+         Desktop (>=1024px): baris brand ikut tergulir, bar navigasi menempel (offset = --hdr-top).
+         Mobile & tablet: baris brand menempel, menu terbuka sebagai lembar di bawahnya. -->
     <header class="site-header">
-        <div class="container">
-            <a class="brand" href="statistika.html" aria-label="StatKit, halaman utama">
-                <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
-                    <rect class="bm-tile" x=".5" y=".5" width="63" height="63" rx="14.5" />
-                    <g class="bm-bars">
-                        <rect x="8.5" y="45" width="7" height="6" rx="1.6" />
-                        <rect x="18.5" y="28" width="7" height="23" rx="1.6" />
-                        <rect x="28.5" y="18" width="7" height="33" rx="1.6" />
-                        <rect x="38.5" y="28" width="7" height="23" rx="1.6" />
-                        <rect x="48.5" y="45" width="7" height="6" rx="1.6" />
-                    </g>
-                    <path class="bm-halo" d="M5 50C17 50 22 14 32 14S47 50 59 50" />
-                    <path class="bm-curve" d="M5 50C17 50 22 14 32 14S47 50 59 50" />
-                </svg>
-                <span class="brand-text">
-                    <span class="brand-name">Stat<span>Kit</span></span>
-                    <span class="brand-sub">Statistika &amp; Probabilitas</span>
-                </span>
-            </a>
-            <nav class="main-nav" aria-label="Menu utama">
-                <a href="statistika.html" aria-current="page">Statistika Deskriptif</a>
-                <a href="probabilitas.html">Probabilitas</a>
-            </nav>
+        <div class="hdr-top">
+            <div class="wrap flex h-full items-center justify-between gap-3">
+                <a href="statistika.html" class="flex min-w-0 items-center gap-3 rounded-lg">
+                    <svg viewBox="0 0 40 40" class="h-10 w-10 shrink-0 rounded-full shadow-sm" aria-hidden="true">
+                        <defs>
+                            <linearGradient id="stat-grad-brand" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#00685f" />
+                                <stop offset="100%" stop-color="#00855b" />
+                            </linearGradient>
+                        </defs>
+                        <circle cx="20" cy="20" r="20" fill="url(#stat-grad-brand)" />
+                        <rect x="8.5" y="21" width="4.2" height="9.5" rx="1.4" fill="#fff" fill-opacity="0.45" />
+                        <rect x="14.7" y="15.5" width="4.2" height="15" rx="1.4" fill="#fff" fill-opacity="0.7" />
+                        <rect x="20.9" y="11.5" width="4.2" height="19" rx="1.4" fill="#fff" fill-opacity="0.95" />
+                        <rect x="27.1" y="18" width="4.2" height="12.5" rx="1.4" fill="#fff" fill-opacity="0.55" />
+                        <path d="M7.5 26.5 C13 26.5, 16 11.5, 22.5 11.5 C27.8 11.5, 29.8 24.5, 32.5 25.5" fill="none"
+                            stroke="#fbbf24" stroke-width="2.1" stroke-linecap="round" />
+                        <circle cx="22.5" cy="11.5" r="2.2" fill="#fbbf24" />
+                    </svg>
+                    <span class="flex min-w-0 flex-col">
+                        <span class="truncate font-display text-base font-bold leading-6 lg:text-lg">Statistika</span>
+                        <span class="truncate text-xs font-medium leading-4 text-primary">Universitas Perjuangan
+                            Tasikmalaya</span>
+                    </span>
+                </a>
+
+                <!-- lg: ikon saja (teks tetap dibaca pembaca layar), xl: ikon + teks -->
+                <ul class="hidden shrink-0 items-center gap-2 lg:flex xl:gap-8" aria-label="Informasi akademik">
+                    <li class="flex items-center gap-2" title="Program Studi: Teknik Informatika · Semester 3">
+                        <span
+                            class="flex h-9 w-9 items-center justify-center rounded-full border border-teal-200 bg-teal-50/70 text-primary"><i
+                                class="ph ph-graduation-cap text-base" aria-hidden="true"></i></span>
+                        <span
+                            class="sr-only text-xs leading-4 xl:not-sr-only xl:flex xl:flex-col xl:whitespace-nowrap"><span
+                                class="text-slate-600">Program Studi</span> <span class="font-semibold">Teknik
+                                Informatika · Semester 3</span></span>
+                    </li>
+                    <li class="flex items-center gap-2" title="Proyek Akademik: UTS Statistika · Kelompok 3">
+                        <span
+                            class="flex h-9 w-9 items-center justify-center rounded-full border border-teal-200 bg-teal-50/70 text-primary"><i
+                                class="ph ph-clipboard-text text-base" aria-hidden="true"></i></span>
+                        <span
+                            class="sr-only text-xs leading-4 xl:not-sr-only xl:flex xl:flex-col xl:whitespace-nowrap"><span
+                                class="text-slate-600">Proyek Akademik</span> <span class="font-semibold">UTS Statistika
+                                · Kelompok 3</span></span>
+                    </li>
+                </ul>
+
+                <button id="btn-toggle-mobile-menu" type="button" aria-expanded="false"
+                    aria-controls="mobile-dropdown-menu" aria-label="Buka menu navigasi"
+                    class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white transition-colors hover:bg-slate-50 lg:hidden">
+                    <i id="icon-hamburger" class="ph ph-list text-xl" aria-hidden="true"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Navigasi desktop (diisi dari data NAV di js/statistika.js) -->
+        <nav class="hdr-nav hidden lg:block" aria-label="Menu utama">
+            <div class="wrap flex h-full items-center">
+                <div id="nav-desktop" class="flex items-center gap-2"></div>
+            </div>
+        </nav>
+
+        <!-- Navigasi mobile (accordion) -->
+        <div id="mobile-dropdown-menu" hidden data-open="false" class="lg:hidden">
+            <div class="wrap pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-4">
+                <nav id="nav-mobile" class="flex flex-col gap-2" aria-label="Menu navigasi mobile"></nav>
+            </div>
         </div>
     </header>
 
-    <main id="main" class="container" tabindex="-1">
-        <noscript>
-            <p class="alert" role="alert">Aplikasi ini membutuhkan JavaScript. Aktifkan JavaScript di browser Anda.</p>
-        </noscript>
+    <div id="mobile-menu-backdrop" data-open="false" class="fixed inset-0 z-40 bg-slate-900/35 lg:hidden" hidden></div>
 
-        <header class="page-header">
-            <span class="eyebrow">Modul 01 · Analisis Data Numerik</span>
-            <h1>Statistika Deskriptif</h1>
-            <p>Masukkan kumpulan data numerik secara manual atau unggah berkas CSV untuk menghitung 14 ukuran statistik
-                beserta visualisasi distribusi otomatis.</p>
-        </header>
+    <!-- ============ KONTEN UTAMA ============ -->
+    <main id="main" class="wrap flex flex-1 flex-col gap-6 py-6 sm:gap-7 sm:py-8">
 
-        <div class="layout">
+        <!-- ============ BANNER JUDUL ============ -->
+        <section aria-labelledby="judul-halaman"
+            class="relative isolate overflow-hidden rounded-2xl bg-gradient-to-br from-[#004f48] via-primary to-[#00776d] p-5 text-white shadow-[0_18px_40px_-18px_rgba(0,104,95,.65)] sm:p-7 lg:p-8">
 
-            <!-- ============ PANEL INPUT ============ -->
-            <section id="card-input" class="card" aria-labelledby="judul-input">
-                <h2 id="judul-input">Input Data</h2>
+            <!-- Dekorasi latar -->
+            <svg class="pointer-events-none absolute bottom-0 right-4 -z-10 h-28 w-auto text-white opacity-[.12] sm:right-8 sm:h-36 lg:h-44"
+                viewBox="0 0 160 100" fill="currentColor" aria-hidden="true">
+                <rect x="6" y="58" width="22" height="42" rx="5" />
+                <rect x="38" y="36" width="22" height="64" rx="5" />
+                <rect x="70" y="14" width="22" height="86" rx="5" />
+                <rect x="102" y="40" width="22" height="60" rx="5" />
+                <rect x="134" y="64" width="22" height="36" rx="5" />
+            </svg>
 
-                <div class="mode-switch" role="tablist" aria-label="Mode input data">
-                    <button id="tab-manual" type="button" role="tab" aria-selected="true"
-                        aria-controls="manual-area">Input Manual</button>
-                    <button id="tab-csv" type="button" role="tab" aria-selected="false"
-                        aria-controls="upload-csv-area">Upload CSV</button>
-                </div>
+            <div class="grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-3 sm:items-start sm:gap-x-5">
+                <span
+                    class="col-start-1 row-start-1 flex h-12 w-12 items-center justify-center rounded-2xl bg-white/15 text-[26px] ring-1 ring-inset ring-white/25 backdrop-blur-sm sm:row-span-3 sm:h-14 sm:w-14 sm:text-[30px]"
+                    aria-hidden="true">
+                    <i class="ph ph-chart-line-up"></i>
+                </span>
 
-                <!-- Mode 1: Input Manual -->
-                <div id="manual-area" role="tabpanel" aria-labelledby="tab-manual">
-                    <label for="textarea-data">Data numerik</label>
-                    <textarea id="textarea-data" rows="6" spellcheck="false" autocomplete="off"
-                        aria-describedby="info-count"
-                        placeholder="Masukkan angka, pisahkan dengan koma, titik koma, spasi, atau baris baru">2, 4, 4, 5, 7, 9, 10, 12, 30</textarea>
-                    <div class="meta-row">
-                        <span id="info-count" aria-live="polite">9 data</span>
-                        <button id="btn-sample" type="button" class="btn-ghost-sm">Isi data contoh</button>
-                    </div>
-                </div>
+                <span
+                    class="col-start-2 row-start-1 inline-flex items-center gap-1.5 justify-self-end whitespace-nowrap rounded-full bg-amber-400 px-3 py-1 text-xs font-bold text-slate-900 sm:justify-self-start">
+                    <i class="ph ph-note-pencil text-[14px]" aria-hidden="true"></i>Soal UTS 1
+                </span>
 
-                <!-- Mode 2: Upload CSV -->
-                <div id="upload-csv-area" role="tabpanel" aria-labelledby="tab-csv" hidden>
-                    <label for="input-csv">Unggah berkas CSV</label>
-                    <div id="dropzone-csv" class="dropzone">
-                        <input id="input-csv" type="file" accept=".csv,.txt,text/csv" aria-describedby="csv-hint">
-                        <div class="dropzone-content">
-                            <span class="dropzone-icon" aria-hidden="true">📄</span>
-                            <strong>Pilih file CSV atau seret ke sini</strong>
-                            <span>Mendukung pemisah koma (,) atau titik koma (;)</span>
-                        </div>
-                    </div>
-                    <span id="csv-filename" aria-live="polite"></span>
-                    <p id="csv-hint" class="hint">Baris header teks otomatis diabaikan. Desimal boleh memakai titik atau
-                        koma.</p>
-                    <button id="btn-download-sample-csv" type="button" class="btn-ghost-sm">Unduh contoh file
-                        .csv</button>
-                </div>
+                <h1 id="judul-halaman"
+                    class="col-span-2 font-display text-[26px] font-bold leading-tight tracking-tight sm:col-span-1 sm:col-start-2 sm:text-[32px] lg:text-4xl">
+                    Analisis Statistik Deskriptif
+                </h1>
 
-                <!-- Opsi Varians & Kuartil -->
-                <fieldset id="opsi-jenis-data">
-                    <legend>Jenis data (Varians &amp; SD)</legend>
-                    <label><input type="radio" name="calc-type" value="sample" checked> Sampel (pembagi n − 1)</label>
-                    <label><input type="radio" name="calc-type" value="population"> Populasi (pembagi n)</label>
-                </fieldset>
-
-                <div class="field">
-                    <label for="select-kuartil">Metode perhitungan kuartil</label>
-                    <select id="select-kuartil" aria-describedby="kuartil-hint">
-                        <option value="linear">Interpolasi linear (Excel)</option>
-                        <option value="halves">Median dua belahan</option>
-                        <option value="letak">Letak i(n + 1) / 4</option>
-                    </select>
-                    <p id="kuartil-hint" class="hint">Metode memengaruhi Q1, Q3, IQR, dan pagar outlier.</p>
-                </div>
-
-                <div class="actions">
-                    <button id="btn-hitung" type="button" class="btn-primary">Hitung Statistik</button>
-                    <button id="btn-reset" type="button" class="btn-secondary">Reset</button>
-                </div>
-                <p id="alert-area" class="alert" role="alert" hidden></p>
-            </section>
-
-            <!-- ============ PANEL HASIL ============ -->
-            <div id="hasil-area" class="results">
-
-                <!-- KPI Ringkasan Utama -->
-                <section class="kpi-grid" aria-label="Ringkasan statistik utama">
-                    <div class="kpi"><span class="kpi-label">Jumlah data (n)</span><strong id="kpi-n">–</strong></div>
-                    <div class="kpi"><span class="kpi-label">Total nilai (Σx)</span><strong id="kpi-sum">–</strong>
-                    </div>
-                    <div class="kpi"><span class="kpi-label">Mean (x̄)</span><strong id="kpi-mean">–</strong></div>
-                    <div class="kpi"><span class="kpi-label">Median (Me)</span><strong id="kpi-median">–</strong></div>
-                    <div class="kpi">
-                        <span class="kpi-label">Modus (Mo)</span>
-                        <strong id="kpi-mode">–</strong>
-                        <span id="kpi-mode-sub" class="kpi-sub"></span>
-                    </div>
-                </section>
-
-                <!-- Visualisasi Distribusi -->
-                <section id="card-visualisasi" class="card" aria-labelledby="judul-visualisasi">
-                    <div class="card-head-row">
-                        <h2 id="judul-visualisasi">Visualisasi Distribusi Data</h2>
-                        <div class="chart-switch" role="tablist" aria-label="Jenis grafik">
-                            <button id="view-hist" type="button" role="tab" aria-selected="true"
-                                aria-controls="chart-area">Histogram</button>
-                            <button id="view-box" type="button" role="tab" aria-selected="false"
-                                aria-controls="chart-area">Boxplot</button>
-                        </div>
-                    </div>
-                    <div id="chart-area" role="tabpanel">
-                        <svg id="chart-svg" viewBox="0 0 660 270" role="img" aria-label="Grafik distribusi data"
-                            aria-describedby="chart-note"></svg>
-                    </div>
-                    <p id="chart-note"></p>
-                </section>
-
-                <!-- Deteksi Outlier -->
-                <section id="card-outlier" class="card" aria-labelledby="judul-outlier">
-                    <div class="card-head-row">
-                        <h2 id="judul-outlier">Deteksi Outlier (Aturan 1,5 × IQR)</h2>
-                        <span class="iqr-pill">IQR: <strong id="badge-iqr">–</strong></span>
-                    </div>
-                    <dl class="fences">
-                        <div class="fence-item">
-                            <dt>Pagar bawah (Q1 − 1,5 × IQR)</dt>
-                            <dd id="fence-low">–</dd>
-                        </div>
-                        <div class="fence-item">
-                            <dt>Pagar atas (Q3 + 1,5 × IQR)</dt>
-                            <dd id="fence-high">–</dd>
-                        </div>
-                    </dl>
-                    <div class="outlier-box">
-                        <span class="outlier-title">Nilai outlier terdeteksi:</span>
-                        <span id="outlier-list">–</span>
-                    </div>
-                </section>
-
-                <!-- Tabel Lengkap 14 Ukuran Statistik -->
-                <section id="card-hasil-lengkap" class="card" aria-labelledby="judul-tabel">
-                    <div class="card-head-row">
-                        <h2 id="judul-tabel">Hasil Perhitungan Lengkap (14 Ukuran)</h2>
-                        <div class="actions-inline">
-                            <button id="btn-copy-table" type="button" class="btn-secondary-sm">Salin Tabel</button>
-                            <button id="btn-export-csv" type="button" class="btn-primary-sm">Ekspor CSV</button>
-                        </div>
-                    </div>
-                    <div class="table-wrap" role="region" aria-label="Tabel hasil, dapat digulir" tabindex="0">
-                        <table id="tabel-hasil">
-                            <caption class="sr-only">Hasil 14 ukuran statistik deskriptif</caption>
-                            <thead>
-                                <tr>
-                                    <th scope="col">No.</th>
-                                    <th scope="col">Ukuran statistik</th>
-                                    <th scope="col">Notasi</th>
-                                    <th scope="col">Hasil</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr>
-                                    <td>1</td>
-                                    <td>Jumlah data (n)</td>
-                                    <td><code>n</code></td>
-                                    <td id="res-n">–</td>
-                                </tr>
-                                <tr>
-                                    <td>2</td>
-                                    <td>Total nilai (Σx)</td>
-                                    <td><code>Σx</code></td>
-                                    <td id="res-sum">–</td>
-                                </tr>
-                                <tr>
-                                    <td>3</td>
-                                    <td>Mean (rata-rata)</td>
-                                    <td><code>x̄</code></td>
-                                    <td id="res-mean">–</td>
-                                </tr>
-                                <tr>
-                                    <td>4</td>
-                                    <td>Median</td>
-                                    <td><code>Me</code></td>
-                                    <td id="res-median">–</td>
-                                </tr>
-                                <tr>
-                                    <td>5</td>
-                                    <td>Modus</td>
-                                    <td><code>Mo</code></td>
-                                    <td id="res-mode">–</td>
-                                </tr>
-                                <tr>
-                                    <td>6</td>
-                                    <td>Nilai minimum</td>
-                                    <td><code>min</code></td>
-                                    <td id="res-min">–</td>
-                                </tr>
-                                <tr>
-                                    <td>7</td>
-                                    <td>Nilai maksimum</td>
-                                    <td><code>max</code></td>
-                                    <td id="res-max">–</td>
-                                </tr>
-                                <tr>
-                                    <td>8</td>
-                                    <td>Range (jangkauan)</td>
-                                    <td><code>R</code></td>
-                                    <td id="res-range">–</td>
-                                </tr>
-                                <tr>
-                                    <td>9</td>
-                                    <td>Varians (<span id="lbl-var">sampel</span>)</td>
-                                    <td><code id="sym-var">s²</code></td>
-                                    <td id="res-var">–</td>
-                                </tr>
-                                <tr>
-                                    <td>10</td>
-                                    <td>Standar deviasi (<span id="lbl-sd">sampel</span>)</td>
-                                    <td><code id="sym-sd">s</code></td>
-                                    <td id="res-sd">–</td>
-                                </tr>
-                                <tr>
-                                    <td>11</td>
-                                    <td>Kuartil 1 (Q1)</td>
-                                    <td><code>Q1</code></td>
-                                    <td id="res-q1">–</td>
-                                </tr>
-                                <tr>
-                                    <td>12</td>
-                                    <td>Kuartil 3 (Q3)</td>
-                                    <td><code>Q3</code></td>
-                                    <td id="res-q3">–</td>
-                                </tr>
-                                <tr>
-                                    <td>13</td>
-                                    <td>Interquartile Range (IQR)</td>
-                                    <td><code>IQR</code></td>
-                                    <td id="res-iqr">–</td>
-                                </tr>
-                                <tr>
-                                    <td>14</td>
-                                    <td>Deteksi outlier</td>
-                                    <td><code>1,5×IQR</code></td>
-                                    <td id="res-outlier">–</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </section>
+                <p
+                    class="col-span-2 max-w-2xl text-sm leading-relaxed text-teal-50 sm:col-span-1 sm:col-start-2 sm:text-[15px]">
+                    Ketik kumpulan angka secara manual atau unggah berkas CSV untuk memperoleh 14 ukuran statistik,
+                    deteksi outlier, serta grafik sebaran data.
+                </p>
             </div>
-        </div>
+
+            <ul class="mt-5 flex flex-wrap gap-2 border-t border-white/15 pt-4" aria-label="Fitur utama">
+                <li
+                    class="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold ring-1 ring-inset ring-white/20">
+                    <i class="ph ph-calculator text-[14px]" aria-hidden="true"></i>14 ukuran statistik
+                </li>
+                <li
+                    class="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold ring-1 ring-inset ring-white/20">
+                    <i class="ph ph-warning text-[14px]" aria-hidden="true"></i>Deteksi outlier
+                </li>
+                <li
+                    class="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold ring-1 ring-inset ring-white/20">
+                    <i class="ph ph-chart-bar text-[14px]" aria-hidden="true"></i>Histogram &amp; boxplot
+                </li>
+            </ul>
+        </section>
+
+        <!-- ============ INPUT DATA ============ -->
+        <section id="card-input" class="panel flex flex-col gap-6 p-5 sm:p-6" aria-label="Input data">
+            <div class="grid grid-cols-1 items-stretch gap-5 lg:grid-cols-[1fr_auto_1fr]">
+
+                <div class="flex flex-col gap-2">
+                    <label for="textarea-data" class="flex items-center gap-3 font-display text-[17px] font-bold">
+                        <span class="ico-badge"><i class="ph ph-keyboard" aria-hidden="true"></i></span><span>Input
+                            nilai manual</span>
+                    </label>
+                    <p class="text-xs text-slate-500">Pisahkan angka dengan koma, titik koma, spasi, atau baris baru.
+                    </p>
+                    <div class="relative mt-1 flex-1">
+                        <textarea id="textarea-data" rows="4" spellcheck="false" autocomplete="off"
+                            placeholder="Ketik angka di sini, misalnya: 68, 72, 75, 80, 85, 90..."
+                            class="h-full min-h-[120px] w-full resize-y rounded-xl border border-slate-200 bg-slate-50 p-3.5 font-mono text-sm leading-relaxed transition-colors focus:border-primary focus:bg-white focus:outline-none focus:ring-4 focus:ring-primary/10"></textarea>
+                    </div>
+                    <div class="flex min-h-[36px] flex-wrap items-center justify-between gap-x-3 gap-y-2">
+                        <button id="btn-sample" type="button" class="btn btn-sm btn-tint"
+                            title="Isi kolom dengan 16 nilai contoh, lalu langsung hitung">
+                            <i class="ph ph-magic-wand text-[14px]" aria-hidden="true"></i><span>Isi data contoh</span>
+                        </button>
+                        <span id="info-count" aria-live="polite"
+                            class="rounded-full border border-slate-200 bg-white px-2.5 py-0.5 text-xs font-semibold text-slate-600">0
+                            data terbaca</span>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-center lg:flex-col">
+                    <div class="h-px flex-1 bg-slate-200 lg:h-auto lg:w-px"></div>
+                    <span class="px-3 py-2 text-xs font-semibold text-slate-400">atau</span>
+                    <div class="h-px flex-1 bg-slate-200 lg:h-auto lg:w-px"></div>
+                </div>
+
+                <div class="flex flex-col gap-2">
+                    <span class="flex items-center gap-3 font-display text-[17px] font-bold">
+                        <span class="ico-badge"><i class="ph ph-file-csv" aria-hidden="true"></i></span><span>Unggah
+                            berkas CSV</span>
+                    </span>
+                    <p class="text-xs text-slate-500">Baris judul kolom otomatis diabaikan. Mendukung desimal titik
+                        maupun koma.</p>
+                    <label id="dropzone-csv" for="input-csv"
+                        class="dropzone-csv mt-1 flex min-h-[120px] flex-1 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 p-4 text-center transition-colors hover:border-primary/60 hover:bg-teal-50/40">
+                        <input id="input-csv" type="file" accept=".csv,.txt,text/csv" class="sr-only" />
+                        <span
+                            class="dz-ico mb-2.5 flex h-11 w-11 items-center justify-center rounded-full bg-white text-primary shadow-sm ring-1 ring-slate-200">
+                            <i class="ph ph-cloud-arrow-up text-[19px]" aria-hidden="true"></i>
+                        </span>
+                        <span class="text-sm font-medium text-slate-700"><span
+                                class="font-semibold text-primary underline">Pilih berkas CSV</span> atau seret ke area
+                            ini</span>
+                        <span id="csv-filename" class="mt-1 text-xs font-semibold text-tertiary-container"></span>
+                    </label>
+                    <div class="flex min-h-[36px] flex-wrap items-center justify-between gap-x-3 gap-y-2">
+                        <button id="btn-download-sample-csv" type="button" class="btn btn-sm btn-tint">
+                            <i class="ph ph-download-simple text-[14px]" aria-hidden="true"></i><span>Unduh format
+                                .csv</span>
+                        </button>
+                        <span class="text-xs text-slate-500">Berkas .csv atau .txt</span>
+                    </div>
+                </div>
+            </div>
+
+            <div
+                class="flex flex-col gap-4 border-t border-slate-100 pt-5 lg:flex-row lg:items-center lg:justify-between">
+                <div class="flex flex-wrap items-center gap-x-5 gap-y-3">
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <span class="text-xs font-semibold text-slate-500">Basis varians &amp; SD</span>
+                        <div class="seg" role="radiogroup" aria-label="Jenis data">
+                            <label><input type="radio" name="calc-type" value="sample" checked
+                                    class="sr-only" /><span>Sampel (n − 1)</span></label>
+                            <label><input type="radio" name="calc-type" value="population"
+                                    class="sr-only" /><span>Populasi (n)</span></label>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <label for="select-kuartil" class="text-xs font-semibold text-slate-500">Metode kuartil</label>
+                        <div class="relative"><select id="select-kuartil" class="sel">
+                                <option value="linear">Interpolasi linear (Excel)</option>
+                                <option value="halves">Median dua belahan</option>
+                                <option value="letak">Letak i(n + 1) / 4</option>
+                            </select><i
+                                class="ph ph-caret-down pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm text-slate-500"
+                                aria-hidden="true"></i></div>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2.5">
+                    <button id="btn-reset" type="button" class="btn">Bersihkan</button>
+                    <button id="btn-hitung" type="button" class="btn btn-primary flex-1 font-display lg:flex-initial">
+                        <i class="ph ph-calculator text-[17px]" aria-hidden="true"></i><span>Proses &amp; hitung
+                            statistik</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Pesan galat/info (diisi oleh tampilkanPesan() di js/statistika.js; gayanya di css/statistika.css) -->
+            <div id="alert-area" role="status" aria-live="polite" hidden
+                class="rounded-xl border px-4 py-3 text-sm font-medium"></div>
+        </section>
+
+        <!-- ============ HASIL: 14 UKURAN ============ -->
+        <section id="hasil-area" data-state="empty" class="flex flex-col gap-4" aria-label="Hasil 14 ukuran statistik">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                    <h2 class="font-display text-lg font-bold">Hasil perhitungan</h2>
+                    <span class="rounded-full bg-teal-50 px-2.5 py-0.5 text-xs font-semibold text-primary">14
+                        ukuran</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button id="btn-copy-table" type="button" class="btn btn-sm" disabled>
+                        <i class="ph ph-copy text-[13px]" aria-hidden="true"></i><span>Salin hasil</span>
+                    </button>
+                    <button id="btn-export-csv" type="button" class="btn btn-sm btn-tint" disabled>
+                        <i class="ph ph-download-simple text-[13px]" aria-hidden="true"></i><span>Ekspor CSV</span>
+                    </button>
+                </div>
+            </div>
+
+            <div>
+                <h3 class="gt"><i class="ph ph-target" aria-hidden="true"></i>Ukuran pemusatan <small>Titik pusat
+                        distribusi nilai data</small></h3>
+                <div class="stats">
+                    <div class="cell">
+                        <div class="cl"><span>1. Jumlah data</span><span class="chip">n</span></div><strong id="res-n"
+                            class="cv">–</strong><span class="cs">Banyaknya observasi valid</span>
+                    </div>
+                    <div class="cell">
+                        <div class="cl"><span>2. Total nilai</span><span class="chip">Σx</span></div><strong
+                            id="res-sum" class="cv">–</strong><span class="cs">Penjumlahan seluruh nilai</span>
+                    </div>
+                    <div class="cell key">
+                        <div class="cl"><span>3. Mean</span><span class="chip">x̄ = Σx/n</span></div><strong
+                            id="res-mean" class="cv">–</strong><span class="cs">Rata-rata hitung</span>
+                    </div>
+                    <div class="cell key">
+                        <div class="cl"><span>4. Median</span><span class="chip">Me (P₅₀)</span></div><strong
+                            id="res-median" class="cv">–</strong><span class="cs">Nilai tengah data terurut</span>
+                    </div>
+                    <div class="cell col-span-2 lg:col-span-1">
+                        <div class="cl"><span>5. Modus</span><span class="chip">Mo</span></div><strong id="kpi-mode"
+                            class="cv truncate">–</strong><span id="kpi-mode-sub" class="cs">Nilai frekuensi
+                            terbanyak</span>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <h3 class="gt"><i class="ph ph-arrows-out-line-horizontal" aria-hidden="true"></i>Ukuran sebaran
+                    <small>Tingkat keragaman dan penyebaran data</small>
+                </h3>
+                <div class="stats">
+                    <div class="cell">
+                        <div class="cl"><span>6. Nilai minimum</span><span class="chip">min</span></div><strong
+                            id="res-min" class="cv">–</strong><span class="cs">Nilai terkecil dalam data</span>
+                    </div>
+                    <div class="cell">
+                        <div class="cl"><span>7. Nilai maksimum</span><span class="chip">max</span></div><strong
+                            id="res-max" class="cv">–</strong><span class="cs">Nilai terbesar dalam data</span>
+                    </div>
+                    <div class="cell">
+                        <div class="cl"><span>8. Range</span><span class="chip">max − min</span></div><strong
+                            id="res-range" class="cv">–</strong><span class="cs">Jangkauan nilai ekstrem</span>
+                    </div>
+                    <div class="cell">
+                        <div class="cl"><span>9. Varians (<span id="lbl-var">sampel</span>)</span><span id="sym-var"
+                                class="chip">s²</span></div><strong id="res-var" class="cv">–</strong><span
+                            class="cs">Ragam kuadrat simpangan</span>
+                    </div>
+                    <div class="cell key col-span-2 lg:col-span-1">
+                        <div class="cl"><span>10. Std. deviasi (<span id="lbl-sd">sampel</span>)</span><span id="sym-sd"
+                                class="chip">s</span></div><strong id="res-sd" class="cv">–</strong><span
+                            class="cs">Simpangan baku (√varians)</span>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <h3 class="gt"><i class="ph ph-ruler" aria-hidden="true"></i>Posisi data dan outlier <small>Pembagian
+                        kuartil serta identifikasi nilai pencilan</small></h3>
+                <div class="stats">
+                    <div class="cell">
+                        <div class="cl"><span>11. Kuartil 1</span><span class="chip">Q1 (P₂₅)</span></div><strong
+                            id="res-q1" class="cv">–</strong><span class="cs">Batas kuartil bawah (25%)</span>
+                    </div>
+                    <div class="cell">
+                        <div class="cl"><span>12. Kuartil 3</span><span class="chip">Q3 (P₇₅)</span></div><strong
+                            id="res-q3" class="cv">–</strong><span class="cs">Batas kuartil atas (75%)</span>
+                    </div>
+                    <div class="cell col-span-2 lg:col-span-1">
+                        <div class="cl"><span>13. Interquartile range</span><span class="chip">Q3 − Q1</span></div>
+                        <strong id="res-iqr" class="cv">–</strong><span class="cs">Jangkauan antar kuartil</span>
+                    </div>
+
+                    <div id="card-outlier" class="cell col-span-2">
+                        <div class="cl flex-wrap">
+                            <span>14. Deteksi outlier (Tukey fences, 1,5 × IQR)</span>
+                            <span id="outlier-badge"
+                                class="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600">Menunggu
+                                data</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-x-4 gap-y-3">
+                            <div>
+                                <span class="block text-xs text-slate-500">Pagar bawah (Q1 − 1,5 × IQR)</span>
+                                <strong id="fence-low" class="font-display text-lg font-bold text-primary"
+                                    style="font-variant-numeric:tabular-nums">–</strong>
+                            </div>
+                            <div>
+                                <span class="block text-xs text-slate-500">Pagar atas (Q3 + 1,5 × IQR)</span>
+                                <strong id="fence-high" class="font-display text-lg font-bold text-primary"
+                                    style="font-variant-numeric:tabular-nums">–</strong>
+                            </div>
+                            <div class="col-span-2 rounded-lg bg-slate-50 px-3 py-2">
+                                <span class="block text-xs text-slate-500">Nilai outlier terdeteksi</span>
+                                <strong id="outlier-list" class="text-sm font-semibold text-on-surface">–</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Catatan & rekomendasi: muncul setelah data dihitung -->
+            <div id="card-rekomendasi" hidden>
+                <h3 class="gt"><i class="ph ph-lightbulb" aria-hidden="true"></i>Catatan &amp; rekomendasi
+                    <small>Ringkasan otomatis dari data dan pengaturan di atas</small>
+                </h3>
+                <div class="rek">
+                    <div class="cell">
+                        <div class="cl"><span>Kecukupan data</span><span id="rek-n" class="chip">n = –</span></div>
+                        <strong id="rek-level"
+                            class="font-display text-xl font-bold leading-tight text-on-surface">–</strong>
+                        <div id="rek-gauge" class="grid grid-cols-3 gap-1" role="img"
+                            aria-label="Indikator kecukupan data">
+                            <div><span data-seg class="block h-1.5 rounded-full bg-slate-200"></span><span
+                                    class="mt-1 block text-center text-[11px] font-medium text-slate-400">&lt; 5</span>
+                            </div>
+                            <div><span data-seg class="block h-1.5 rounded-full bg-slate-200"></span><span
+                                    class="mt-1 block text-center text-[11px] font-medium text-slate-400">5 – 29</span>
+                            </div>
+                            <div><span data-seg class="block h-1.5 rounded-full bg-slate-200"></span><span
+                                    class="mt-1 block text-center text-[11px] font-medium text-slate-400">≥ 30</span>
+                            </div>
+                        </div>
+                        <span id="rek-level-note" class="cs"></span>
+                    </div>
+                    <div class="cell">
+                        <div class="cl"><span>Saran untuk data ini</span></div>
+                        <ul id="rek-list" class="flex flex-col gap-3"></ul>
+                        <p class="cs">Ambang di atas adalah pedoman umum, bukan aturan mutlak.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============ VISUALISASI ============
+             Kerangka statis; grafik, KPI, chip, dan tabel diisi oleh js/statistika.js -->
+        <section id="card-visualisasi" class="panel p-5 sm:p-6" aria-label="Visualisasi distribusi data">
+            <div class="vz">
+                <div class="vz-head">
+                    <div>
+                        <h2 class="font-display text-lg font-bold">Visualisasi distribusi data</h2>
+                        <p class="text-xs text-slate-500">Arahkan kursor atau ketuk grafik untuk melihat detail tiap
+                            bagian</p>
+                    </div>
+                    <div class="vz-tabs" role="tablist" aria-label="Jenis visualisasi">
+                        <span class="vz-ind"></span>
+                        <button type="button" class="vz-tab" role="tab" data-v="hist" aria-selected="true"><i
+                                class="ph ph-chart-bar text-[15px]" aria-hidden="true"></i>Histogram</button>
+                        <button type="button" class="vz-tab" role="tab" data-v="box" aria-selected="false"><i
+                                class="ph ph-chart-bar-horizontal text-[15px]" aria-hidden="true"></i>Boxplot</button>
+                        <button type="button" class="vz-tab" role="tab" data-v="freq" aria-selected="false"><i
+                                class="ph ph-table text-[15px]" aria-hidden="true"></i><span
+                                class="vz-s">Tabel</span><span class="vz-l">Tabel frekuensi</span></button>
+                    </div>
+                </div>
+                <div class="vz-kpis"></div>
+                <div class="vz-stage">
+                    <div class="vz-chips"></div>
+                    <div class="vz-body"></div>
+                    <div class="vz-tip" role="tooltip"></div>
+                </div>
+                <p class="vz-note" hidden></p>
+            </div>
+        </section>
     </main>
 
-    <footer class="site-footer">
-        <p>StatKit · Mata Kuliah Statistika · Teknik Informatika · Universitas Perjuangan Tasikmalaya · 2026/2027</p>
+    <!-- ============ FOOTER ============ -->
+    <footer id="footer-kontak" class="mt-8 bg-[#0c1b27] text-slate-300">
+        <div class="wrap pb-24 pt-10 xl:pb-8">
+            <div class="grid grid-cols-1 gap-8 md:grid-cols-2 lg:gap-12">
+
+                <!-- Kolom 1: Identitas akademik -->
+                <div class="border-b border-slate-800 pb-8 md:border-b-0 md:pb-0">
+                    <h2 class="ft-h">Identitas akademik</h2>
+                    <ul class="mt-4 flex flex-col gap-3 text-left text-sm leading-relaxed text-slate-300">
+                        <li class="flex items-start gap-3">
+                            <i class="ph ph-graduation-cap mt-[3px] text-[16px] text-teal-400" aria-hidden="true"></i>
+                            <span>Teknik Informatika · Semester 3 (Kelompok 3)</span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <i class="ph ph-user mt-[3px] text-[16px] text-teal-400" aria-hidden="true"></i>
+                            <span>Dosen Pengampu: Teuku Mufizar, M.Kom</span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <i class="ph ph-book-open mt-[3px] text-[16px] text-teal-400" aria-hidden="true"></i>
+                            <span>UTS Statistika · TA 2026/2027 — Universitas Perjuangan Tasikmalaya</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Kolom 2: Navigasi modul utama -->
+                <div>
+                    <h2 class="ft-h">Navigasi modul</h2>
+                    <div class="mt-4 grid grid-cols-1 gap-5 sm:grid-cols-2">
+                        <div>
+                            <span class="ft-sub">Soal 1 · Halaman ini</span>
+                            <ul class="flex flex-col gap-1">
+                                <li><a href="#card-input" class="ft-link flex items-center gap-2"><i
+                                            class="ph ph-caret-right text-xs text-teal-400" aria-hidden="true"></i>Input
+                                        Data &amp; CSV</a></li>
+                                <li><a href="#hasil-area" class="ft-link flex items-center gap-2"><i
+                                            class="ph ph-caret-right text-xs text-teal-400" aria-hidden="true"></i>Hasil
+                                        14 Ukuran &amp; Outlier</a></li>
+                                <li><a href="#card-visualisasi" class="ft-link flex items-center gap-2"><i
+                                            class="ph ph-caret-right text-xs text-teal-400"
+                                            aria-hidden="true"></i>Histogram, Boxplot &amp; Tabel</a></li>
+                            </ul>
+                        </div>
+                        <div>
+                            <span class="ft-sub">Soal 2 · Probabilitas &amp; Distribusi</span>
+                            <ul class="flex flex-col gap-1">
+                                <li><a href="probabilitas.html" class="ft-link flex items-center gap-2"><i
+                                            class="ph ph-caret-right text-xs text-teal-400"
+                                            aria-hidden="true"></i>Probabilitas Dasar &amp; Bayes</a></li>
+                                <li><a href="probabilitas.html#binomial" class="ft-link flex items-center gap-2"><i
+                                            class="ph ph-caret-right text-xs text-teal-400"
+                                            aria-hidden="true"></i>Binomial &amp; Poisson</a></li>
+                                <li><a href="probabilitas.html#simulasi" class="ft-link flex items-center gap-2"><i
+                                            class="ph ph-caret-right text-xs text-teal-400"
+                                            aria-hidden="true"></i>Simulasi Koin &amp; Dadu</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <p class="mt-8 border-t border-slate-800 pt-6 text-center text-xs leading-relaxed text-slate-400">
+                © 2026 Aplikasi Statistika — Kelompok 3 Teknik Informatika Semester 3 · Universitas Perjuangan
+                Tasikmalaya
+            </p>
+        </div>
     </footer>
 
+    <!-- Tombol kembali ke atas: muncul setelah menggulir -->
+    <a id="btn-top" href="#top" aria-label="Kembali ke atas"
+        class="fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-[max(1.25rem,env(safe-area-inset-right))] z-40 flex h-11 w-11 items-center justify-center rounded-full bg-amber-400 text-slate-900 shadow-lg hover:bg-amber-300">
+        <i class="ph ph-arrow-up text-[19px]" aria-hidden="true"></i>
+    </a>
 </body>
 
 </html>

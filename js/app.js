@@ -1,5 +1,5 @@
 /* =========================================================
-   app.js — Skrip bersama StatKit
+   app.js — Utilitas Bersama StatKit
    Dimuat di statistika.html & probabilitas.html (defer).
    ========================================================= */
 (function () {
@@ -55,127 +55,34 @@
         el.hidden = true;
     }
 
-    function setupTabs(buttons, onSelect) {
-        function select(btn) {
-            buttons.forEach(function (b) {
-                const on = (b === btn);
-                b.setAttribute('aria-selected', on ? 'true' : 'false');
-                b.classList.toggle('is-active', on);
-                b.tabIndex = on ? 0 : -1;
-            });
-            if (onSelect) onSelect(btn);
-        }
-        buttons.forEach(function (btn, i) {
-            btn.addEventListener('click', function () { select(btn); });
-            btn.addEventListener('keydown', function (e) {
-                let next = null;
-                if (e.key === 'ArrowRight') next = buttons[(i + 1) % buttons.length];
-                if (e.key === 'ArrowLeft') next = buttons[(i - 1 + buttons.length) % buttons.length];
-                if (next) { e.preventDefault(); next.focus(); select(next); }
-            });
-        });
-        const initial = buttons.find(function (b) { return b.getAttribute('aria-selected') === 'true'; }) || buttons[0];
-        if (initial) select(initial);
-        return select;
-    }
-
     window.App = {
-        $: $,
-        $$: $$,
-        parseNumber: parseNumber,
-        fmt: fmt,
-        showAlert: showAlert,
-        hideAlert: hideAlert,
-        setupTabs: setupTabs
+        $,
+        $$,
+        parseNumber,
+        fmt,
+        showAlert,
+        hideAlert
     };
-
-    function initNav() {
-        const current = (location.pathname.split('/').pop() || 'statistika.html').toLowerCase();
-        $$('.main-nav a').forEach(function (a) {
-            const href = (a.getAttribute('href') || '').toLowerCase();
-            if (href === current) a.setAttribute('aria-current', 'page');
-            else a.removeAttribute('aria-current');
-        });
-    }
-
-    function initModeInput() {
-        const tabManual = $('#tab-manual');
-        const tabCsv = $('#tab-csv');
-        const manual = $('#manual-area');
-        const csv = $('#upload-csv-area');
-        if (!tabManual || !tabCsv || !manual || !csv) return;
-
-        setupTabs([tabManual, tabCsv], function (btn) {
-            const isManual = (btn === tabManual);
-            manual.hidden = !isManual;
-            csv.hidden = isManual;
-            document.dispatchEvent(new CustomEvent('app:modechange', {
-                detail: { mode: isManual ? 'manual' : 'csv' }
-            }));
-        });
-    }
-
-    function initSubNav() {
-        const buttons = $$('.sub-nav [data-sub]');
-        if (!buttons.length) return;
-
-        const panels = {};
-        buttons.forEach(function (b) {
-            panels[b.dataset.sub] = document.getElementById('panel-' + b.dataset.sub);
-        });
-
-        const select = setupTabs(buttons, function (btn) {
-            Object.keys(panels).forEach(function (key) {
-                if (panels[key]) panels[key].hidden = (key !== btn.dataset.sub);
-            });
-            document.dispatchEvent(new CustomEvent('app:subchange', {
-                detail: { sub: btn.dataset.sub }
-            }));
-        });
-
-        function fromHash() {
-            const key = location.hash.replace('#', '');
-            const target = buttons.find(function (b) { return b.dataset.sub === key; });
-            if (target) select(target);
-        }
-        window.addEventListener('hashchange', fromHash);
-        fromHash();
-
-        buttons.forEach(function (b) {
-            b.addEventListener('click', function () {
-                if (history.replaceState) history.replaceState(null, '', '#' + b.dataset.sub);
-            });
-        });
-    }
 
     function initRelasiToggle() {
         const sel = $('#select-relasi');
         const wrap = $('#wrapper-pab');
         if (!sel || !wrap) return;
-        function update() { wrap.hidden = (sel.value !== 'custom'); }
+        const update = () => { wrap.hidden = (sel.value !== 'custom'); };
         sel.addEventListener('change', update);
         update();
     }
 
     function initAlertAutoClear() {
-        $$('.alert').forEach(function (alertEl) {
-            const scope = alertEl.closest('form, section, .card');
+        $$('[role="alert"]').forEach((alertEl) => {
+            const scope = alertEl.closest('form, section');
             if (!scope) return;
-            scope.addEventListener('input', function () { hideAlert(alertEl); });
+            scope.addEventListener('input', () => hideAlert(alertEl));
         });
     }
 
-    function init() {
-        initNav();
-        initModeInput();
-        initSubNav();
+    document.addEventListener('DOMContentLoaded', () => {
         initRelasiToggle();
         initAlertAutoClear();
-    }
-
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', init);
-    } else {
-        init();
-    }
+    });
 })();

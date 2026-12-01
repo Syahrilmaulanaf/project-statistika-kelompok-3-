@@ -9,15 +9,15 @@ Aplikasi berbasis web untuk memenuhi tugas proyek **Ujian Tengah Semester (UTS) 
 * **Program Studi:** Teknik Informatika (Semester 3)
 * **Dosen Pengampu:** Teuku Mufizar, M.Kom
 * **Kelompok:** Kelompok 3
-* **Teknologi:** HTML5, CSS3 (Responsive Grid & Flexbox), Vanilla JavaScript (ES6+), SVG Graphics
+* **Teknologi:** HTML5, Tailwind CSS (Bento Sidebar UI), Vanilla JavaScript (ES6+), SVG Graphics
 
 ---
 
 ## Fitur Utama Aplikasi
 
 ### 1. Modul Statistika Deskriptif (`statistika.html`)
-Mengolah sekumpulan data numerik dan menampilkan seluruh hasil dalam satu tampilan terpadu:
-* **Mode Input Ganda:**
+Mengolah sekumpulan data numerik dan menampilkan seluruh hasil dalam tata letak **Bento Grid 4-Kolom** yang terpadu:
+* **Mode Input Berdampingan (*Side-by-Side*):**
   * **Input Manual:** Mendukung pemisah spasi, baris baru, titik koma (`;`), maupun koma (`,`), serta otomatis mengenali desimal koma maupun titik.
   * **Upload File CSV:** Mendukung pemilihan berkas maupun *drag-and-drop*, otomatis mengabaikan baris *header* non-angka, serta menyediakan tombol unduh contoh berkas `.csv`.
 * **14 Ukuran Statistik Otomatis:**
@@ -35,19 +35,20 @@ Mengolah sekumpulan data numerik dan menampilkan seluruh hasil dalam satu tampil
   12. Kuartil 3 ($Q_3$)
   13. Interquartile Range ($IQR = Q_3 - Q_1$)
   14. Deteksi *Outlier* menggunakan aturan pagar Tukey ($Q_1 - 1,5 \times IQR$ dan $Q_3 + 1,5 \times IQR$)
-* **Visualisasi Data Interaktif (SVG):**
-  * **Histogram:** Pembagian kelas interval otomatis menggunakan aturan Sturges ($k = 1 + \log_2 n$).
-  * **Boxplot:** Menampilkan batas minimum-maksimum dalam pagar, kotak $Q_1$–$Q_3$, garis median, penanda mean, serta titik merah untuk setiap *outlier*.
-* **Ekspor & Salin Hasil:** Menyalin tabel ke *clipboard* atau mengunduh hasil dalam format `.csv`.
+* **Visualisasi Data Interaktif:**
+  * **Histogram (SVG):** Pembagian kelas interval otomatis menggunakan aturan Sturges ($k = 1 + \log_2 n$).
+  * **Boxplot (SVG):** Menampilkan batas minimum-maksimum dalam pagar, kotak $Q_1$–$Q_3$, garis median, penanda mean, serta titik merah untuk setiap *outlier*.
+  * **Tabel Distribusi Frekuensi:** Menampilkan kelas interval, titik tengah ($x_i$), frekuensi ($f_i$), frekuensi relatif ($\%$), dan frekuensi kumulatif.
+* **Ekspor & Salin Hasil:** Menyalin hasil ke *clipboard* atau mengunduh hasil dalam format `.csv`.
 
 ### 2. Modul Kalkulator Probabilitas (`probabilitas.html`)
 * **A. Probabilitas Dasar:**
   * Menghitung $P(A)$, komplemen $P(A')$, $P(B)$, komplemen $P(B')$, gabungan $P(A \cup B)$, dan irisan $P(A \cap B)$.
-  * Mendukung hubungan kejadian **Saling Lepas**, **Independen**, maupun nilai irisan $P(A \cap B)$ kustom lengkap dengan rincian langkah penyelesaian.
+  * Mendukung hubungan kejadian **Saling Lepas**, **Independen**, maupun nilai irisan $P(A \cap B)$ kustom lengkap dengan **Diagram Venn SVG dinamis** dan rincian langkah penyelesaian.
 * **B. Probabilitas Bersyarat & Teorema Bayes:**
   * Menghitung probabilitas bersyarat $P(A \mid B) = \frac{P(A \cap B)}{P(B)}$ beserta interpretasinya.
-  * Implementasi **Teorema Bayes** pada studi kasus sistem deteksi *email phishing*, menampilkan probabilitas email ditandai $P(\text{Ditandai})$, probabilitas posterior $P(\text{Phishing} \mid \text{Ditandai})$, grafik batang proporsi *True Positive* vs *False Positive*, serta interpretasi lengkap.
-* **C. Distribusi Probabilitas (Fitur Tambahan):**
+  * Implementasi **Teorema Bayes** pada studi kasus sistem deteksi *email phishing*, menampilkan probabilitas email ditandai $P(\text{Ditandai})$, probabilitas posterior $P(\text{Phishing} \mid \text{Ditandai})$, grafik batang proporsi *True Positive* vs *False Positive*, serta interpretasi otomatis.
+* **C. Distribusi Diskrit (Fitur Bonus):**
   * Menghitung peluang tepat $P(X = k)$ dan peluang kumulatif $P(X \le k)$ untuk **Distribusi Binomial** dan **Distribusi Poisson**.
 
 ---
@@ -68,23 +69,17 @@ Mengolah sekumpulan data numerik dan menampilkan seluruh hasil dalam satu tampil
 ## Struktur Direktori
 
 ```text
-project-statistika-kelompok-3/
+project-statistika-kelompok3-kelasA-semester3/
 ├── statistika.html         # Halaman utama Modul Statistika Deskriptif (Soal 1)
 ├── probabilitas.html       # Halaman Modul Kalkulator Probabilitas & Bayes (Soal 2)
 ├── vercel.json             # Konfigurasi routing deployment Vercel
 ├── README.md               # Dokumentasi proyek
-├── css/
-│   ├── statistik.css       # Stylesheet Modul Statistika Deskriptif
-│   └── probabilitas.css    # Stylesheet Modul Probabilitas
+├── images/
+│   ├── favicon.ico
+│   ├── favicon.svg
+│   ├── logo-mark.svg
+│   └── apple-touch-icon.png
 └── js/
-    ├── app.js              # Utilitas bersama, manajemen tab, & navigasi
+    ├── app.js              # Utilitas bersama & validasi umum
     ├── statistika.js       # Engine perhitungan 14 ukuran statistik & grafik SVG
     └── probabilitas.js     # Engine perhitungan probabilitas, Bayes, & distribusi
-```
-
----
-
-## Cara Menjalankan & Deploy
-
-* **Menjalankan Secara Lokal:** Buka langsung berkas `statistika.html` di peramban (*browser*) modern mana pun tanpa memerlukan instalasi *server* tambahan.
-* **Deploy ke Vercel:** Unggah seluruh repositori ini ke GitHub/GitLab lalu hubungkan ke Vercel. Berkas `vercel.json` akan otomatis mengarahkan rute utama `/` ke halaman `statistika.html`.
