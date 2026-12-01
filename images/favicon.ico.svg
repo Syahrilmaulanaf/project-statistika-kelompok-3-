@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%" role="img" aria-label="Logo Statistika UNPER">
+  <defs>
+    
+    <linearGradient id="bg-teal-emerald" x1="12%" y1="15%" x2="88%" y2="85%">
+      <stop offset="0%" stop-color="#00554f" />
+      <stop offset="50%" stop-color="#006d5e" />
+      <stop offset="100%" stop-color="#008556" />
+    </linearGradient>
+
+    
+    <clipPath id="circle-clip">
+      <circle cx="256" cy="256" r="240" />
+    </clipPath>
+  </defs>
+
+  
+  <circle cx="256" cy="256" r="240" fill="url(#bg-teal-emerald)" />
+
+  <g clip-path="url(#circle-clip)">
+    
+    
+    <rect x="92" y="346" width="44" height="160" rx="5" fill="#ffffff" fill-opacity="0.34" />
+    <rect x="92" y="394" width="44" height="112" rx="4" fill="#ffffff" />
+
+    
+    <rect x="158" y="294" width="44" height="212" rx="5" fill="#ffffff" fill-opacity="0.34" />
+    <rect x="158" y="366" width="44" height="140" rx="4" fill="#ffffff" />
+
+    
+    <rect x="224" y="324" width="44" height="182" rx="5" fill="#ffffff" fill-opacity="0.34" />
+    <rect x="224" y="398" width="44" height="108" rx="4" fill="#ffffff" />
+
+    
+    <rect x="290" y="292" width="44" height="214" rx="5" fill="#ffffff" fill-opacity="0.34" />
+    <rect x="290" y="364" width="44" height="142" rx="4" fill="#ffffff" />
+
+    
+    <rect x="356" y="220" width="44" height="286" rx="5" fill="#ffffff" fill-opacity="0.34" />
+    <rect x="356" y="286" width="44" height="220" rx="4" fill="#ffffff" />
+
+    
+    <path d="M 104 334 C 138 302, 166 266, 198 272 C 226 278, 236 306, 268 304 C 304 302, 344 266, 384 212" fill="none" stroke="#f6b926" stroke-width="15" stroke-linecap="round" stroke-linejoin="round" />
+    
+    <polygon points="404,186 358,204 396,232" fill="#f6b926" stroke="#f6b926" stroke-width="4" stroke-linejoin="round" />
+
+    
+    <g transform="rotate(-24 256 168)">
+      
+      <path d="M 182 146 A 88 34 0 0 0 242 200" fill="none" stroke="#f6b926" stroke-width="8.5" stroke-linecap="round" />
+      
+      <path d="M 294 138 A 88 34 0 0 1 312 184" fill="none" stroke="#f6b926" stroke-width="8.5" stroke-linecap="round" />
+    </g>
+
+    
+    <path d="M 336 102 C 338 116, 342 120, 356 122 C 342 124, 338 128, 336 142 C 334 128, 330 124, 316 122 C 330 120, 334 116, 336 102 Z" fill="#f6b926" />
+
+    
+    
+    <path d="M 256 108 L 315 142 L 256 176 L 197 142 Z" fill="#ffffff" stroke="#ffffff" stroke-width="7" stroke-linejoin="round" />
+    
+    <path d="M 192 151 L 251 185 L 251 251 L 192 217 Z" fill="#ffffff" stroke="#ffffff" stroke-width="7" stroke-linejoin="round" />
+    
+    <path d="M 261 185 L 320 151 L 320 217 L 261 251 Z" fill="#ffffff" stroke="#ffffff" stroke-width="7" stroke-linejoin="round" />
+
+    
+    
+    <g fill="#00685b">
+      <ellipse cx="256" cy="142" rx="8.5" ry="5.5" />
+      <ellipse cx="256" cy="122" rx="7.5" ry="4.8" />
+      <ellipse cx="256" cy="162" rx="7.5" ry="4.8" />
+      <ellipse cx="226" cy="142" rx="7.5" ry="4.8" />
+      <ellipse cx="286" cy="142" rx="7.5" ry="4.8" />
+    </g>
+
+    
+    <g fill="#006257">
+      <ellipse cx="209" cy="177" rx="6.5" ry="9" transform="rotate(-24 209 177)" />
+      <ellipse cx="234" cy="218" rx="6.5" ry="9" transform="rotate(-24 234 218)" />
+    </g>
+
+    
+    <g fill="#00735d">
+      <ellipse cx="305" cy="176" rx="6.2" ry="8.8" transform="rotate(24 305 176)" />
+      <ellipse cx="290" cy="201" rx="6.2" ry="8.8" transform="rotate(24 290 201)" />
+      <ellipse cx="275" cy="226" rx="6.2" ry="8.8" transform="rotate(24 275 226)" />
+    </g>
+  </g>
+</svg>
