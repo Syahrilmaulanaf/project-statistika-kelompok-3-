@@ -16,7 +16,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
         rel="stylesheet" />
     <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css" />
 
@@ -37,7 +37,8 @@
                     },
                     fontFamily: {
                         sans: ["Inter", "system-ui", "sans-serif"],
-                        display: ["Plus Jakarta Sans", "Inter", "system-ui", "sans-serif"]
+                        display: ["Plus Jakarta Sans", "Inter", "system-ui", "sans-serif"],
+                        mono: ["JetBrains Mono", "ui-monospace", "monospace"]
                     }
                 }
             }
@@ -58,62 +59,77 @@
         style="transform:scaleX(0)"></div>
 
     <!-- ============ HEADER ============
-         Desktop (>=1024px): baris brand ikut tergulir, bar navigasi menempel (offset = --hdr-top).
-         Mobile & tablet: baris brand menempel, menu terbuka sebagai lembar di bawahnya. -->
+         Satu header menempel (sticky) di semua ukuran layar.
+         Desktop (>=1024px): strip info akademik di atas, lalu baris logo + menu utama rata kanan.
+         Mobile & tablet: baris logo + tombol menu; info akademik ada di dalam lembar menu. -->
     <header class="site-header">
+
+        <!-- Strip info akademik (desktop saja) -->
+        <div class="hdr-bar hidden lg:block">
+            <div class="wrap flex h-full items-center justify-end">
+                <ul class="flex items-center gap-6 text-xs" aria-label="Informasi akademik">
+                    <li class="flex items-center gap-2 whitespace-nowrap">
+                        <i class="ph ph-graduation-cap text-[15px] text-primary" aria-hidden="true"></i>
+                        <span class="text-slate-500">Program Studi:</span>
+                        <span class="font-semibold text-on-surface">Teknik Informatika · Semester 3</span>
+                    </li>
+                    <li class="flex items-center gap-2 whitespace-nowrap">
+                        <i class="ph ph-clipboard-text text-[15px] text-primary" aria-hidden="true"></i>
+                        <span class="text-slate-500">Proyek Akademik:</span>
+                        <span class="font-semibold text-on-surface">UTS Statistika · Kelompok 3</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Baris utama: logo (kiri) + menu (kanan) -->
         <div class="hdr-top">
-            <div class="wrap flex h-full items-center justify-between gap-3">
+            <div class="wrap flex h-full items-center justify-between gap-3 lg:gap-6">
                 <a href="statistika.html" class="flex min-w-0 items-center gap-3 rounded-lg">
-                    <img src="images/favicon.ico.svg" alt="Logo Statistika UNPER" width="40" height="40"
+                    <img src="images/favicon.ico.svg" alt="Logo StatKit UNPER" width="40" height="40"
                         class="h-10 w-10 shrink-0 rounded-full object-cover shadow-sm" />
                     <span class="flex min-w-0 flex-col">
-                        <span class="truncate font-display text-base font-bold leading-6 lg:text-lg">Statistika</span>
+                        <span class="truncate font-display text-base font-bold leading-6 lg:text-lg">StatKit</span>
                         <span class="truncate text-xs font-medium leading-4 text-primary">Universitas Perjuangan
                             Tasikmalaya</span>
                     </span>
                 </a>
 
-                <!-- lg: ikon saja (teks tetap dibaca pembaca layar), xl: ikon + teks -->
-                <ul class="hidden shrink-0 items-center gap-2 lg:flex xl:gap-8" aria-label="Informasi akademik">
-                    <li class="flex items-center gap-2" title="Program Studi: Teknik Informatika · Semester 3">
-                        <span
-                            class="flex h-9 w-9 items-center justify-center rounded-full border border-teal-200 bg-teal-50/70 text-primary"><i
-                                class="ph ph-graduation-cap text-base" aria-hidden="true"></i></span>
-                        <span
-                            class="sr-only text-xs leading-4 xl:not-sr-only xl:flex xl:flex-col xl:whitespace-nowrap"><span
-                                class="text-slate-600">Program Studi</span> <span class="font-semibold">Teknik
-                                Informatika · Semester 3</span></span>
-                    </li>
-                    <li class="flex items-center gap-2" title="Proyek Akademik: UTS Statistika · Kelompok 3">
-                        <span
-                            class="flex h-9 w-9 items-center justify-center rounded-full border border-teal-200 bg-teal-50/70 text-primary"><i
-                                class="ph ph-clipboard-text text-base" aria-hidden="true"></i></span>
-                        <span
-                            class="sr-only text-xs leading-4 xl:not-sr-only xl:flex xl:flex-col xl:whitespace-nowrap"><span
-                                class="text-slate-600">Proyek Akademik</span> <span class="font-semibold">UTS Statistika
-                                · Kelompok 3</span></span>
-                    </li>
-                </ul>
+                <!-- Menu utama desktop: sebaris dengan logo, rata kanan (diisi dari data NAV di js/statistika.js) -->
+                <nav class="hidden shrink-0 lg:block" aria-label="Menu utama">
+                    <div id="nav-desktop" class="flex items-center gap-2"></div>
+                </nav>
 
                 <button id="btn-toggle-mobile-menu" type="button" aria-expanded="false"
                     aria-controls="mobile-dropdown-menu" aria-label="Buka menu navigasi"
-                    class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white transition-colors hover:bg-slate-50 lg:hidden">
-                    <i id="icon-hamburger" class="ph ph-list text-xl" aria-hidden="true"></i>
+                    class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white hover:bg-slate-50 lg:hidden">
+                    <i id="icon-hamburger" class="ph ph-list menu-ico menu-ico-open text-xl" aria-hidden="true"></i>
+                    <i class="ph ph-x menu-ico menu-ico-close text-xl" aria-hidden="true"></i>
                 </button>
             </div>
         </div>
 
-        <!-- Navigasi desktop (diisi dari data NAV di js/statistika.js) -->
-        <nav class="hdr-nav hidden lg:block" aria-label="Menu utama">
-            <div class="wrap flex h-full items-center">
-                <div id="nav-desktop" class="flex items-center gap-2"></div>
-            </div>
-        </nav>
-
-        <!-- Navigasi mobile (accordion) -->
+        <!-- Menu mobile: akordeon + info akademik -->
         <div id="mobile-dropdown-menu" hidden data-open="false" class="lg:hidden">
             <div class="wrap pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-4">
                 <nav id="nav-mobile" class="flex flex-col gap-2" aria-label="Menu navigasi mobile"></nav>
+
+                <ul class="mt-4 flex flex-col gap-3 border-t border-slate-100 pt-4" aria-label="Informasi akademik">
+                    <li class="flex items-center gap-3">
+                        <span
+                            class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-teal-200 bg-teal-50/70 text-primary"><i
+                                class="ph ph-graduation-cap text-base" aria-hidden="true"></i></span>
+                        <span class="flex flex-col text-xs leading-4"><span class="text-slate-600">Program
+                                Studi</span><span class="font-semibold">Teknik Informatika · Semester 3</span></span>
+                    </li>
+                    <li class="flex items-center gap-3">
+                        <span
+                            class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-teal-200 bg-teal-50/70 text-primary"><i
+                                class="ph ph-clipboard-text text-base" aria-hidden="true"></i></span>
+                        <span class="flex flex-col text-xs leading-4"><span class="text-slate-600">Proyek
+                                Akademik</span><span class="font-semibold">UTS Statistika · Kelompok 3</span></span>
+                    </li>
+                </ul>
             </div>
         </div>
     </header>
@@ -150,31 +166,37 @@
                 </span>
 
                 <h1 id="judul-halaman"
-                    class="col-span-2 font-display text-[26px] font-bold leading-tight tracking-tight sm:col-span-1 sm:col-start-2 sm:text-[32px] lg:text-4xl">
+                    class="col-span-2 font-display text-[26px] font-bold leading-tight tracking-tight text-balance sm:col-span-1 sm:col-start-2 sm:text-[32px] lg:text-4xl">
                     Analisis Statistik Deskriptif
                 </h1>
 
                 <p
-                    class="col-span-2 max-w-2xl text-sm leading-relaxed text-teal-50 sm:col-span-1 sm:col-start-2 sm:text-[15px]">
+                    class="col-span-2 max-w-2xl text-sm leading-relaxed text-pretty text-teal-50 sm:col-span-1 sm:col-start-2 sm:text-[15px]">
                     Ketik kumpulan angka secara manual atau unggah berkas CSV untuk memperoleh 14 ukuran statistik,
                     deteksi outlier, serta grafik sebaran data.
                 </p>
             </div>
 
-            <ul class="mt-5 flex flex-wrap gap-2 border-t border-white/15 pt-4" aria-label="Fitur utama">
-                <li
-                    class="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold ring-1 ring-inset ring-white/20">
-                    <i class="ph ph-calculator text-[14px]" aria-hidden="true"></i>14 ukuran statistik
-                </li>
-                <li
-                    class="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold ring-1 ring-inset ring-white/20">
-                    <i class="ph ph-warning text-[14px]" aria-hidden="true"></i>Deteksi outlier
-                </li>
-                <li
-                    class="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold ring-1 ring-inset ring-white/20">
-                    <i class="ph ph-chart-bar text-[14px]" aria-hidden="true"></i>Histogram &amp; boxplot
-                </li>
-            </ul>
+            <div class="mt-5 flex flex-col items-start gap-3 border-t border-white/15 pt-4">
+                <ul aria-label="Fitur utama" class="flex flex-wrap gap-2">
+                    <li
+                        class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-white/10 px-3 py-1 text-xs font-semibold ring-1 ring-inset ring-white/20">
+                        <i class="ph ph-calculator text-[14px]" aria-hidden="true"></i>14 ukuran statistik
+                    </li>
+                    <li
+                        class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-white/10 px-3 py-1 text-xs font-semibold ring-1 ring-inset ring-white/20">
+                        <i class="ph ph-warning text-[14px]" aria-hidden="true"></i>Deteksi outlier
+                    </li>
+                    <li
+                        class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-white/10 px-3 py-1 text-xs font-semibold ring-1 ring-inset ring-white/20">
+                        <i class="ph ph-chart-bar text-[14px]" aria-hidden="true"></i>Histogram &amp; boxplot
+                    </li>
+                </ul>
+                <span class="text-xs font-medium text-teal-100">
+                    Mendukung desimal koma (<code class="font-mono text-white">3,5</code>) maupun titik (<code
+                        class="font-mono text-white">3.5</code>)
+                </span>
+            </div>
         </section>
 
         <!-- ============ INPUT DATA ============ -->
@@ -263,7 +285,7 @@
                     </div>
                 </div>
                 <div class="flex items-center gap-2.5">
-                    <button id="btn-reset" type="button" class="btn">Bersihkan</button>
+                    <button id="btn-reset" type="button" class="btn">Reset</button>
                     <button id="btn-hitung" type="button" class="btn btn-primary flex-1 font-display lg:flex-initial">
                         <i class="ph ph-calculator text-[17px]" aria-hidden="true"></i><span>Proses &amp; hitung
                             statistik</span>
@@ -498,6 +520,10 @@
                                 <li><a href="#hasil-area" class="ft-link flex items-center gap-2"><i
                                             class="ph ph-caret-right text-xs text-teal-400" aria-hidden="true"></i>Hasil
                                         14 Ukuran &amp; Outlier</a></li>
+                                <li><a href="#langkah-area" class="ft-link flex items-center gap-2"><i
+                                            class="ph ph-caret-right text-xs text-teal-400"
+                                            aria-hidden="true"></i>Langkah
+                                        penyelesaian</a></li>
                                 <li><a href="#card-visualisasi" class="ft-link flex items-center gap-2"><i
                                             class="ph ph-caret-right text-xs text-teal-400"
                                             aria-hidden="true"></i>Histogram, Boxplot &amp; Tabel</a></li>
@@ -522,7 +548,7 @@
             </div>
 
             <p class="mt-8 border-t border-slate-800 pt-6 text-center text-xs leading-relaxed text-slate-400">
-                © 2026 Aplikasi Statistika — Kelompok 3 Teknik Informatika Semester 3 · Universitas Perjuangan
+                © 2026 Kelompok 3 · Teknik Informatika Semester 3 · Universitas Perjuangan
                 Tasikmalaya
             </p>
         </div>

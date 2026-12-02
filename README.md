@@ -1,18 +1,24 @@
-# Statistika UNPER — Aplikasi Statistika Deskriptif & Kalkulator Probabilitas
+# StatKit — Statistics Toolkit (Aplikasi Statistika & Probabilitas)
 
-Aplikasi berbasis web untuk memenuhi tugas proyek **Ujian Tengah Semester (UTS) Ganjil Tahun Akademik 2026/2027** pada mata kuliah **Statistika**, Program Studi Teknik Informatika, Fakultas Teknik, **Universitas Perjuangan Tasikmalaya (UNPER)**.
+**StatKit** (*Statistics Toolkit*) adalah aplikasi berbasis web untuk memenuhi tugas proyek **Ujian Tengah Semester (UTS) Ganjil Tahun Akademik 2026/2027** pada mata kuliah **Statistika**, Program Studi Teknik Informatika, Fakultas Teknik, **Universitas Perjuangan Tasikmalaya (UNPER)**.
 
-🌐 **Demo Aplikasi (Vercel):** [https://project-statistika-kelompok3.vercel.app](https://project-statistika-kelompok3.vercel.app)
+🌐 **Demo Aplikasi (Vercel):** <https://project-statistika-kelompok3.vercel.app>
 
 ---
 
-## Identitas Akademik
+## Identitas & Ketentuan Proyek UTS
 
-* **Mata Kuliah:** Statistika
-* **Program Studi:** Teknik Informatika (Semester 3 · Kelas A)
+* **Bentuk Ujian:** Project pembuatan aplikasi berbasis web (*take-home project*)
+* **Waktu Pengerjaan:** 1–2 minggu (UTS Ganjil TA 2026/2027)
+* **Sifat:** Kelompok (**Kelompok 3** — Teknik Informatika, Semester 3, Kelas A)
 * **Dosen Pengampu:** Teuku Mufizar, M.Kom
-* **Kelompok:** Kelompok 3
-* **Teknologi:** HTML5, Tailwind CSS, Custom CSS, Vanilla JavaScript (ES6+), SVG Graphics
+* **Platform:** Web (*Responsive Web Application* untuk desktop & mobile tanpa instalasi)
+* **Bahasa Pemrograman:** HTML5, CSS3, dan Vanilla JavaScript (ES6+)
+* **Framework / Library:** Tailwind CSS, Phosphor Icons, dan grafik vektor murni (SVG)
+* **Kelengkapan Pengumpulan:**
+  * **Source Code:** Repositori GitHub (`muhammadnurfaaiz812-spec/project-statistika-kelompok3-kelasA-semester3` & `Syahrilmaulanaf/project-statistika-kelompok-3-`)
+  * **Aplikasi Live:** Terpasang online melalui Vercel (<https://project-statistika-kelompok3.vercel.app>)
+  * **Dokumentasi:** Berkas `README.md` ini beserta laporan dokumentasi proyek kelompok
 
 ---
 
@@ -71,6 +77,16 @@ Mengolah sekumpulan data numerik dan menampilkan seluruh hasil dalam tata letak 
    * Hasil aplikasi:
      * Probabilitas email ditandai sistem: $P(T) = (0,92 \times 0,08) + (0,03 \times 0,92) = 0,1012$ ($10,12\%$).
      * Probabilitas email benar-benar phishing jika ditandai: $P(P \mid T) = \frac{0,0736}{0,1012} \approx 0,7273$ ($72,73\%$).
+
+---
+
+## Cara Menjalankan Proyek Secara Lokal
+
+1. Unduh atau *clone* repositori ini ke komputer lokal:
+   ```bash
+   git clone https://github.com/muhammadnurfaaiz812-spec/project-statistika-kelompok3-kelasA-semester3.git
+   ```
+2. Masuk ke folder proyek, lalu buka berkas `statistika.html` (atau `probabilitas.html`) langsung menggunakan peramban modern (Chrome, Edge, Firefox) atau melalui ekstensi *Live Server*.
 
 ---
 

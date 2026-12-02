@@ -38,13 +38,15 @@
             }
         ];
 
-        const dLink = (i) => `<a href="${i[0]}" class="dropdown-item group/d${i[2] ? ' !font-semibold !text-primary hover:!text-white' : ''}">
+        // Tautan sub-menu desktop. Indeks j dipakai CSS untuk animasi muncul berurutan (--j)
+        const dLink = (i, j) => `<a href="${i[0]}" style="--j:${j}" class="dropdown-item group/d${i[2] ? ' !font-semibold !text-primary' : ''}">
             <span>${i[1]}</span>
-            <i class="ph ph-caret-right shrink-0 text-sm ${i[2] ? 'text-primary' : 'text-slate-500'} transition duration-150 group-hover/d:translate-x-0.5 group-hover/d:text-primary group-focus-visible/d:translate-x-0.5 group-focus-visible/d:text-primary" aria-hidden="true"></i></a>`;
+            <i class="ph ph-caret-right shrink-0 text-sm ${i[2] ? 'text-primary' : 'text-slate-500'} transition duration-300 ease-out group-hover/d:translate-x-1 group-hover/d:text-primary group-focus-visible/d:translate-x-1 group-focus-visible/d:text-primary" aria-hidden="true"></i></a>`;
 
-        const mLink = (i) => `<a href="${i[0]}" class="mobile-nav-link group/m flex min-h-[44px] items-center justify-between gap-3 rounded-lg px-3 py-3 text-sm ${i[2] ? 'font-semibold text-primary' : 'font-medium text-slate-600'} transition-colors hover:bg-teal-50/70 hover:text-primary active:bg-teal-50">
+        // Tautan sub-menu mobile
+        const mLink = (i, j) => `<a href="${i[0]}" style="--j:${j}" class="mobile-nav-link group/m flex min-h-[44px] items-center justify-between gap-3 rounded-lg px-3 py-3 text-sm ${i[2] ? 'font-semibold text-primary' : 'font-medium text-slate-600'} transition-colors hover:bg-teal-50/70 hover:text-primary active:bg-teal-50">
             <span>${i[1]}</span>
-            <i class="ph ph-caret-right text-sm ${i[2] ? 'text-primary' : 'text-slate-500'} transition duration-150 group-hover/m:translate-x-0.5 group-hover/m:text-primary group-active/m:translate-x-1" aria-hidden="true"></i></a>`;
+            <i class="ph ph-caret-right text-sm ${i[2] ? 'text-primary' : 'text-slate-500'} transition duration-300 ease-out group-hover/m:translate-x-1 group-hover/m:text-primary group-active/m:translate-x-1.5" aria-hidden="true"></i></a>`;
 
         $('nav-desktop').innerHTML = NAV.map((g, k) => `
             <div class="nav-dropdown relative${g.active ? ' is-active' : ''}" data-open="false">
@@ -57,18 +59,24 @@
                     ${g.items.map(dLink).join('')}</div></div>
             </div>`).join('');
 
+        // Mobile: akordeon dengan tinggi yang beranimasi (.acc-collapse > .acc-inner), bukan lagi atribut hidden
         $('nav-mobile').innerHTML = NAV.map((g, k) => `
-            <div class="overflow-hidden rounded-xl border ${g.active ? 'border-teal-200' : 'border-slate-200'} bg-white">
+            <div class="acc-group overflow-hidden rounded-xl border ${g.active ? 'border-teal-200' : 'border-slate-200'} bg-white" data-open="${!!g.active}" style="--g:${k}">
                 <button type="button" data-acc="m${k}" aria-controls="m${k}" aria-expanded="${!!g.active}"
                     class="acc-btn flex min-h-[48px] w-full items-center justify-between rounded-t-xl px-4 py-3 text-left text-sm font-semibold ${g.active ? 'bg-primary text-white' : 'text-slate-700 hover:bg-slate-50'}">
-                    <span class="flex items-center gap-2.5"><i class="ph ph-${g.ic} text-lg" aria-hidden="true"></i>${g.t}</span><i class="chev ph ph-caret-down text-base transition-transform ${g.active ? 'rotate-180' : ''}" aria-hidden="true"></i></button>
-                <div id="m${k}" ${g.active ? '' : 'hidden'} class="acc-panel divide-y divide-slate-100 border-t border-slate-100 bg-slate-50/60 p-2">
-                    ${g.items.map(mLink).join('')}</div>
+                    <span class="flex items-center gap-2.5"><i class="ph ph-${g.ic} text-lg" aria-hidden="true"></i>${g.t}</span><i class="chev ph ph-caret-down text-base" aria-hidden="true"></i></button>
+                <div id="m${k}" class="acc-collapse"${g.active ? '' : ' inert'}>
+                    <div class="acc-inner">
+                        <div class="acc-panel divide-y divide-slate-100 border-t border-slate-100 bg-slate-50/60 p-2">
+                            ${g.items.map(mLink).join('')}</div>
+                    </div>
+                </div>
             </div>`).join('');
 
         const root = document.documentElement;
         const hdr = document.querySelector('header');
         const rowTop = hdr.querySelector('.hdr-top');
+        const infoBar = hdr.querySelector('.hdr-bar');
         const desktop = matchMedia('(min-width: 1024px)');
 
         /* Dropdown desktop */
@@ -97,7 +105,7 @@
             caretOf(dd).setAttribute('aria-expanded', 'true');
             const panel = dd.querySelector('.nav-panel');
             panel.style.left = '';
-            const over = panel.getBoundingClientRect().right - root.clientWidth + 8;
+            const over = dd.getBoundingClientRect().left + panel.offsetWidth - root.clientWidth + 8;
             if (over > 0) panel.style.left = -over + 'px';
         };
 
@@ -159,7 +167,6 @@
             behindMenu.forEach((el) => { if (el) el.inert = open; });
             btnMobile.setAttribute('aria-expanded', String(open));
             btnMobile.setAttribute('aria-label', open ? 'Tutup menu navigasi' : 'Buka menu navigasi');
-            $('icon-hamburger').className = 'ph text-xl ' + (open ? 'ph-x' : 'ph-list');
             if (open) {
                 menuMobile.hidden = backdrop.hidden = false;
                 void menuMobile.offsetWidth;
@@ -170,17 +177,18 @@
                 menuMobile.dataset.open = backdrop.dataset.open = 'false';
                 if (restoreFocus) btnMobile.focus({ preventScroll: true });
                 const hide = () => { menuMobile.hidden = backdrop.hidden = true; };
-                if (desktop.matches) hide(); else hideTimer = setTimeout(hide, 180);
+                if (desktop.matches) hide(); else hideTimer = setTimeout(hide, 320);
             }
         };
         btnMobile.addEventListener('click', () => setMobileMenu(!mobileOpen));
         backdrop.addEventListener('click', () => setMobileMenu(false));
         $$('.mobile-nav-link').forEach((a) => a.addEventListener('click', () => setMobileMenu(false)));
         $$('[data-acc]').forEach((btn) => btn.addEventListener('click', () => {
-            const panel = $(btn.dataset.acc);
-            panel.hidden = !panel.hidden;
-            btn.setAttribute('aria-expanded', String(!panel.hidden));
-            btn.querySelector('.chev').classList.toggle('rotate-180', !panel.hidden);
+            const group = btn.closest('.acc-group');
+            const buka = group.dataset.open !== 'true';
+            group.dataset.open = String(buka); // CSS menganimasikan tinggi panel dan memutar chevron
+            $(btn.dataset.acc).inert = !buka;  // panel tertutup tidak bisa difokuskan lewat keyboard
+            btn.setAttribute('aria-expanded', String(buka));
         }));
         document.addEventListener('keydown', (e) => {
             if (e.key !== 'Escape') return;
@@ -214,7 +222,8 @@
                     else a.removeAttribute('aria-current');
                 });
             };
-            const line = (desktop.matches ? hdr.querySelector('.hdr-nav') : rowTop).offsetHeight;
+            // Pita deteksi tepat di bawah baris logo + menu yang menempel (strip info sudah tergulir pergi)
+            const line = rowTop.offsetHeight;
             const sections = new IntersectionObserver((entries) => {
                 entries.forEach((en) => inBand[en.isIntersecting ? 'add' : 'delete'](en.target.id));
                 mark();
@@ -236,7 +245,8 @@
         const onScroll = () => {
             const y = window.scrollY, max = root.scrollHeight - window.innerHeight;
             bar.style.transform = 'scaleX(' + (max > 0 ? Math.min(1, y / max) : 0) + ')';
-            hdr.classList.toggle('is-stuck', desktop.matches ? y >= Math.max(1, rowTop.offsetHeight - 1) : y > 8);
+            // Bayangan muncul begitu header benar-benar menempel (di desktop: setelah strip info tergulir pergi)
+            hdr.classList.toggle('is-stuck', y > Math.max(8, infoBar.offsetHeight - 1));
             btnTop.classList.toggle('is-visible', y > 500);
             if (current && Math.abs(y - openedAtY) > 4) closeMenu();
         };
@@ -555,6 +565,16 @@
                     'cond-interpretasi',
                     `Interpretasi: Apabila kejadian B sudah diketahui terjadi, maka peluang kejadian A ikut terjadi adalah ${fmt(hasil)} atau ${fmt(hasil * 100, 2)}%.`
                 );
+
+                output('cond-walkthrough', [
+                    `Diketahui: P(A ∩ B) = ${fmt(irisan)} dan P(B) = ${fmt(pb)}`,
+                    '1. Rumus probabilitas bersyarat:',
+                    '   P(A | B) = P(A ∩ B) / P(B)',
+                    '2. Substitusi nilai:',
+                    `   P(A | B) = ${fmt(irisan)} / ${fmt(pb)}`,
+                    '3. Hasil pembagian:',
+                    `   P(A | B) = ${fmt(hasil)} (${fmt(hasil * 100, 2)}%)`,
+                ].join('\n'));
             });
         }
 
@@ -673,6 +693,56 @@
 
         // Label sumbu-y: jumlah desimal menyesuaikan ukuran nilai agar tidak tampil sebagai notasi ilmiah
         const labelP = (v) => fmt(v, v >= 0.1 ? 2 : v >= 0.01 ? 3 : 4);
+        /* ---------- Pembantu untuk langkah penyelesaian distribusi ---------- */
+        const SUPER = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+        const sup = (v) => String(v).replace(/\d/g, (d) => SUPER[d]);
+
+        // Angka besar ditulis dalam notasi ilmiah agar baris langkah tetap pendek
+        const fmtBesar = (x) => {
+            if (!Number.isFinite(x)) return 'sangat besar';
+            if (Math.abs(x) < 1e12) return fmt(x, 6);
+            const [m, e] = x.toExponential(4).split('e');
+            return `${m.replace('.', ',')} × 10${sup(Number(e))}`;
+        };
+
+        // Koefisien binomial C(n, k); untuk nilai yang meluap ditampilkan sebagai ≈ 10^x
+        const koefBinom = (n, k) => {
+            const m = Math.min(k, n - k);
+            let r = 1;
+            for (let i = 1; i <= m && Number.isFinite(r); i++) r = (r * (n - m + i)) / i;
+            if (Number.isFinite(r)) {
+                if (r < 9e15) r = Math.round(r);
+                return { nilai: r, teks: fmtBesar(r) };
+            }
+            const log10 = (logFaktorial(n) - logFaktorial(k) - logFaktorial(n - k)) / Math.LN10;
+            return { nilai: Infinity, teks: '≈ 10' + sup(Math.floor(log10)) };
+        };
+
+        const faktorialNilai = (k) => {
+            let r = 1;
+            for (let i = 2; i <= k && Number.isFinite(r); i++) r *= i;
+            return r;
+        };
+        const teksFaktorial = (k) => {
+            const uraian = k >= 2 && k <= 6 ? Array.from({ length: k }, (_, i) => k - i).join(' × ') + ' = ' : '';
+            return `${fmt(k, 0)}! = ${uraian}${fmtBesar(faktorialNilai(k))}`;
+        };
+
+        // Uraian jumlah P(0) + P(1) + … + P(k) dalam bentuk simbol dan angka
+        const uraianKumulatif = (pmf, k) => {
+            const idx = k <= 3 ? Array.from({ length: k + 1 }, (_, i) => i) : [0, 1];
+            const simbol = idx.map((i) => `P(${i})`);
+            const angka = idx.map((i) => fmt(pmf(i), 4));
+            if (k > 3) {
+                simbol.push('…', `P(${fmt(k, 0)})`);
+                angka.push('…', fmt(pmf(k), 4));
+            }
+            return { simbol: simbol.join(' + '), angka: angka.join(' + ') };
+        };
+
+        // Baris berantai: tanda "=" sejajar di bawah "=" pertama
+        const rantai = (awal, bagian) =>
+            bagian.map((b, i) => (i ? ' '.repeat(awal.length) : awal) + ' = ' + b);
 
         function gambarGrafikPMF(containerId, items, targetK) {
             const box = $(containerId);
@@ -719,9 +789,11 @@
                 if (n > 10000) throw new GalatInput('n terlalu besar (maksimal 10.000).', 'input-bin-n');
                 if (k > n) throw new GalatInput('Nilai k tidak boleh melebihi jumlah percobaan n.', 'input-bin-k');
 
-                const tepat = binomialPmf(n, k, p);
-                const hingga = kumulatif((i) => binomialPmf(n, i, p), k);
-                const minimal = k === 0 ? 1 : Math.max(0, 1 - kumulatif((i) => binomialPmf(n, i, p), k - 1));
+                const pmf = (i) => binomialPmf(n, i, p);
+                const tepat = pmf(k);
+                const sebelum = k === 0 ? 0 : kumulatif(pmf, k - 1);
+                const hingga = kumulatif(pmf, k);
+                const minimal = k === 0 ? 1 : Math.max(0, 1 - sebelum);
 
                 output('res-bin-eq', `${fmt(tepat, 4)} (${fmt(tepat * 100, 2)}%)`);
                 output('res-bin-le', `${fmt(hingga, 4)} (${fmt(hingga * 100, 2)}%)`);
@@ -735,7 +807,7 @@
                 const start = n <= 30 ? 0 : Math.max(0, Math.min(k - 12, Math.floor(mean - 4 * sd)));
                 const end = n <= 30 ? n : Math.min(n, Math.max(k + 12, Math.ceil(mean + 4 * sd)));
                 const seri = [];
-                for (let i = start; i <= end; i++) seri.push({ k: i, p: binomialPmf(n, i, p) });
+                for (let i = start; i <= end; i++) seri.push({ k: i, p: pmf(i) });
                 gambarGrafikPMF('chart-bin', seri, k);
 
                 output(
@@ -743,6 +815,43 @@
                     `Dari ${fmt(n, 0)} percobaan dengan peluang sukses ${fmt(p)}, peluang memperoleh tepat ${fmt(k, 0)} sukses adalah ${fmt(tepat * 100, 2)}%, ` +
                     `peluang paling banyak ${fmt(k, 0)} sukses adalah ${fmt(hingga * 100, 2)}%, dan peluang minimal ${fmt(k, 0)} sukses adalah ${fmt(minimal * 100, 2)}%.`
                 );
+
+                /* ----- Langkah penyelesaian matematis ----- */
+                const q = 1 - p;
+                const nn = fmt(n, 0), kk = fmt(k, 0);
+                const koef = koefBinom(n, k);
+                const pk = p ** k, qk = q ** (n - k);
+                const aman = (v, dasar) => v > 0 || dasar === 0 || dasar === 1;
+                const langsung = Number.isFinite(koef.nilai) && aman(pk, p) && aman(qk, q);
+                const kum = uraianKumulatif(pmf, k);
+
+                output('bin-walkthrough', [
+                    `Diketahui: n = ${nn}, p = ${fmt(p)}, k = ${kk}`,
+                    '1. Rumus distribusi Binomial:',
+                    '   P(X = k) = C(n, k) · pᵏ · (1 − p)ⁿ⁻ᵏ',
+                    '2. Koefisien binomial C(n, k):',
+                    ...rantai(`   C(${nn}, ${kk})`, [`${nn}! / (${kk}! · ${fmt(n - k, 0)}!)`, koef.teks]),
+                    `3. Peluang tepat ${kk} sukses:`,
+                    ...rantai(`   P(X = ${kk})`, [
+                        `${koef.teks} × ${fmt(p)}${sup(k)} × (1 − ${fmt(p)})${sup(n - k)}`,
+                        ...(langsung ? [`${koef.teks} × ${fmtBesar(pk)} × ${fmtBesar(qk)}`] : []),
+                        `${fmt(tepat, 4)} (${fmt(tepat * 100, 2)}%)`,
+                    ]),
+                    ...(langsung ? [] : ['   (nilai antara terlalu besar/kecil untuk', '   ditulis langsung, dihitung lewat logaritma)']),
+                    `4. Peluang kumulatif P(X ≤ ${kk}):`,
+                    ...rantai(`   P(X ≤ ${kk})`, [kum.simbol, kum.angka, `${fmt(hingga, 4)} (${fmt(hingga * 100, 2)}%)`]),
+                    `5. Peluang minimal ${kk} sukses, P(X ≥ ${kk}):`,
+                    ...(k === 0
+                        ? ['   P(X ≥ 0) = 1 (pasti terjadi)']
+                        : rantai(`   P(X ≥ ${kk})`, [
+                            `1 − P(X ≤ ${fmt(k - 1, 0)})`,
+                            `1 − ${fmt(sebelum, 4)}`,
+                            `${fmt(minimal, 4)} (${fmt(minimal * 100, 2)}%)`,
+                        ])),
+                    '6. Rata-rata dan simpangan baku:',
+                    `   μ = n · p = ${nn} × ${fmt(p)} = ${fmt(mean, 2)}`,
+                    `   σ = √(n · p · (1 − p)) = √(${nn} × ${fmt(p)} × ${fmt(q)}) = ${fmt(sd, 2)}`,
+                ].join('\n'));
             });
         }
 
@@ -753,9 +862,11 @@
                 if (lambda < 0 || lambda > 10000) throw new GalatInput('λ harus berada di antara 0 dan 10.000.', 'input-poi-l');
                 if (k > 10000) throw new GalatInput('k terlalu besar (maksimal 10.000).', 'input-poi-k');
 
-                const tepat = poissonPmf(lambda, k);
-                const hingga = kumulatif((i) => poissonPmf(lambda, i), k);
-                const minimal = k === 0 ? 1 : Math.max(0, 1 - kumulatif((i) => poissonPmf(lambda, i), k - 1));
+                const pmf = (i) => poissonPmf(lambda, i);
+                const tepat = pmf(k);
+                const sebelum = k === 0 ? 0 : kumulatif(pmf, k - 1);
+                const hingga = kumulatif(pmf, k);
+                const minimal = k === 0 ? 1 : Math.max(0, 1 - sebelum);
 
                 output('res-poi-eq', `${fmt(tepat, 4)} (${fmt(tepat * 100, 2)}%)`);
                 output('res-poi-le', `${fmt(hingga, 4)} (${fmt(hingga * 100, 2)}%)`);
@@ -769,7 +880,7 @@
                 const start = Math.max(0, Math.min(k - 12, Math.floor(lambda - 4 * sd)));
                 const end = Math.max(start + 10, maxK);
                 const seri = [];
-                for (let i = start; i <= end; i++) seri.push({ k: i, p: poissonPmf(lambda, i) });
+                for (let i = start; i <= end; i++) seri.push({ k: i, p: pmf(i) });
                 gambarGrafikPMF('chart-poi', seri, k);
 
                 output(
@@ -777,6 +888,68 @@
                     `Dengan rata-rata ${fmt(lambda)} kejadian per interval, peluang muncul tepat ${fmt(k, 0)} kejadian adalah ${fmt(tepat * 100, 2)}%, ` +
                     `peluang paling banyak ${fmt(k, 0)} kejadian adalah ${fmt(hingga * 100, 2)}%, dan peluang minimal ${fmt(k, 0)} kejadian adalah ${fmt(minimal * 100, 2)}%.`
                 );
+
+                /* ----- Langkah penyelesaian matematis ----- */
+                const lam = fmt(lambda), kk = fmt(k, 0);
+                const pangkat = lambda ** k, fakt = faktorialNilai(k), eks = Math.exp(-lambda);
+                const langsung = Number.isFinite(pangkat) && pangkat > 0 && Number.isFinite(fakt) && eks > 0;
+                const hasilTepat = `${fmt(tepat, 4)} (${fmt(tepat * 100, 2)}%)`;
+                let langkahTepat;
+
+                if (lambda === 0) {
+                    langkahTepat = [
+                        '2. Karena λ = 0, tidak ada kejadian yang diharapkan:',
+                        '   P(X = 0) = 1, sedangkan P(X = k) = 0 untuk k > 0',
+                        `3. Peluang tepat ${kk} kejadian:`,
+                        `   P(X = ${kk}) = ${hasilTepat}`,
+                    ];
+                } else if (langsung) {
+                    langkahTepat = [
+                        '2. Nilai tiap komponen:',
+                        `   λᵏ = ${lam}${sup(k)} = ${fmtBesar(pangkat)}`,
+                        `   e^(−λ) = e^(−${lam}) = ${fmt(eks, 6)}`,
+                        `   k! = ${teksFaktorial(k)}`,
+                        `3. Peluang tepat ${kk} kejadian:`,
+                        ...rantai(`   P(X = ${kk})`, [
+                            `(${fmtBesar(pangkat)} × ${fmt(eks, 6)}) / ${fmtBesar(fakt)}`,
+                            `${fmtBesar(pangkat * eks)} / ${fmtBesar(fakt)}`,
+                            hasilTepat,
+                        ]),
+                    ];
+                } else {
+                    const lnP = -lambda + k * Math.log(lambda) - logFaktorial(k);
+                    langkahTepat = [
+                        '2. λᵏ, e^(−λ), dan k! terlalu besar/kecil untuk',
+                        '   ditulis langsung, sehingga dipakai logaritma:',
+                        '   ln P(X = k) = −λ + k · ln λ − ln k!',
+                        `3. Peluang tepat ${kk} kejadian:`,
+                        ...rantai('   ln P', [`−${lam} + ${kk} × ln(${lam}) − ln(${kk}!)`, fmt(lnP, 4)]),
+                        `   P(X = ${kk}) = e^(${fmt(lnP, 4)}) = ${hasilTepat}`,
+                    ];
+                }
+                // k! pada baris "Nilai tiap komponen" sudah memuat awalan "k! =", jadi rapikan
+                langkahTepat = langkahTepat.map((b) => b.replace('   k! = ', '   '));
+
+                const kum = uraianKumulatif(pmf, k);
+                output('poi-walkthrough', [
+                    `Diketahui: λ = ${lam}, k = ${kk}`,
+                    '1. Rumus distribusi Poisson:',
+                    '   P(X = k) = (λᵏ · e^(−λ)) / k!',
+                    ...langkahTepat,
+                    `4. Peluang kumulatif P(X ≤ ${kk}):`,
+                    ...rantai(`   P(X ≤ ${kk})`, [kum.simbol, kum.angka, `${fmt(hingga, 4)} (${fmt(hingga * 100, 2)}%)`]),
+                    `5. Peluang minimal ${kk} kejadian, P(X ≥ ${kk}):`,
+                    ...(k === 0
+                        ? ['   P(X ≥ 0) = 1 (pasti terjadi)']
+                        : rantai(`   P(X ≥ ${kk})`, [
+                            `1 − P(X ≤ ${fmt(k - 1, 0)})`,
+                            `1 − ${fmt(sebelum, 4)}`,
+                            `${fmt(minimal, 4)} (${fmt(minimal * 100, 2)}%)`,
+                        ])),
+                    '6. Rata-rata dan simpangan baku:',
+                    `   μ = σ² = λ = ${lam}`,
+                    `   σ = √λ = √${lam} = ${fmt(sd, 2)}`,
+                ].join('\n'));
             });
         }
 
@@ -908,6 +1081,16 @@
             output('sim-info', f === null
                 ? 'Tekan salah satu tombol lempar untuk memulai simulasi.'
                 : `Setelah ${fmt(sim.n, 0)} percobaan, ${simLabel()} muncul ${fmt(sim.hit, 0)} kali: frekuensi relatif ${fmt(f, 4)}, selisih dari peluang teoretis ${fmt(Math.abs(f - p), 4)}.`);
+
+            output('sim-walkthrough', f === null ? '–' : [
+                `Diketahui: n = ${fmt(sim.n, 0)} lemparan, ${simLabel()} muncul f = ${fmt(sim.hit, 0)} kali`,
+                '1. Peluang teoretis:',
+                `   P(${simLabel()}) = ${simTipe() === 'koin' ? '1/2' : '1/6'} = ${fmt(p, 4)}`,
+                '2. Frekuensi relatif hasil simulasi:',
+                `   f / n = ${fmt(sim.hit, 0)} / ${fmt(sim.n, 0)} = ${fmt(f, 4)}`,
+                '3. Selisih terhadap peluang teoretis:',
+                `   |f/n − P| = |${fmt(f, 4)} − ${fmt(p, 4)}| = ${fmt(Math.abs(f - p), 4)}`,
+            ].join('\n'));
             simGambar();
         }
 
@@ -1019,7 +1202,8 @@
                 el.classList.add('fade-in');
             }
         }));
-        ['formula-walkthrough', 'bayes-walkthrough', 'cond-interpretasi', 'bayes-interpretasi', 'bin-interpretasi', 'poi-interpretasi',
+        ['formula-walkthrough', 'bayes-walkthrough', 'cond-walkthrough', 'bin-walkthrough', 'poi-walkthrough', 'sim-walkthrough',
+            'cond-interpretasi', 'bayes-interpretasi', 'bin-interpretasi', 'poi-interpretasi',
             'bin-stats-summary', 'poi-stats-summary', 'legend-tp', 'legend-fp', 'chip-lepas', 'chip-independen', 'venn-mode-label']
             .forEach((id) => { const e = $(id); if (e) teksObs.observe(e, { childList: true, characterData: true, subtree: true }); });
 

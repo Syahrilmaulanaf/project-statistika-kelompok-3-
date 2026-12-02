@@ -5,7 +5,8 @@
               dulu skrip sebaris di statistika.html
     Bagian 3: kalkulator (penghubung ke statistika.html + visualisasi
               interaktif: histogram, boxplot, tabel frekuensi)
-    Bagian 4: fitur tambahan (rekomendasi, peta pagar Tukey, animasi)
+    Bagian 4: fitur tambahan (rekomendasi, peta pagar Tukey, animasi,
+              langkah penyelesaian matematis)
     Gaya semua bagian ada di css/statistika.css.
     ===================================================================== */
 
@@ -306,8 +307,7 @@ const Statistik = (() => {
   const pantau = (el, fn, o) => { if (el) new MutationObserver(fn).observe(el, o || { childList: true, characterData: true, subtree: true }); };
 
   /* Penyiar hasil: kalkulator mengirim objek hasil terbaru (atau null saat dibersihkan),
-     lalu rekomendasi & peta pagar membacanya langsung. Dengan begitu keduanya selalu
-     memakai angka yang sama persis dengan kartu hasil (tanpa membaca ulang textarea). */
+     lalu rekomendasi, peta pagar, & langkah penyelesaian membacanya langsung. */
   const HasilBus = (() => {
     let terakhir = null;
     const pelanggan = [];
@@ -327,7 +327,9 @@ const Statistik = (() => {
       {
         t: 'Statistik Deskriptif', ic: 'chart-line-up', href: '#top', active: true, items: [
           ['#card-input', 'Input data manual &amp; CSV'], ['#hasil-area', '14 ukuran statistik'],
-          ['#card-outlier', 'Deteksi outlier (Tukey fences)'], ['#card-visualisasi', 'Histogram, boxplot &amp; tabel']]
+          ['#card-outlier', 'Deteksi outlier (Tukey fences)'],
+          ['#langkah-area', 'Langkah penyelesaian matematis'],
+          ['#card-visualisasi', 'Histogram, boxplot &amp; tabel']]
       },
       {
         t: 'Probabilitas &amp; Distribusi', ic: 'dice-five', href: 'probabilitas.html', items: [
@@ -340,13 +342,14 @@ const Statistik = (() => {
       }
     ];
     // Tautan sub-menu desktop: teks di kiri, panah ">" di kanan pada SEMUA item (bergeser saat di-hover/fokus)
-    const dLink = (i) => `<a href="${i[0]}" class="dropdown-item group/d${i[2] ? ' !font-semibold !text-primary' : ''}">
+    // Indeks j dipakai CSS untuk animasi muncul berurutan (--j)
+    const dLink = (i, j) => `<a href="${i[0]}" style="--j:${j}" class="dropdown-item group/d${i[2] ? ' !font-semibold !text-primary' : ''}">
                 <span>${i[1]}</span>
-                <i class="ph ph-caret-right shrink-0 text-sm ${i[2] ? 'text-primary' : 'text-slate-500'} transition duration-150 group-hover/d:translate-x-0.5 group-hover/d:text-primary group-focus-visible/d:translate-x-0.5 group-focus-visible/d:text-primary" aria-hidden="true"></i></a>`;
+                <i class="ph ph-caret-right shrink-0 text-sm ${i[2] ? 'text-primary' : 'text-slate-500'} transition duration-300 ease-out group-hover/d:translate-x-1 group-hover/d:text-primary group-focus-visible/d:translate-x-1 group-focus-visible/d:text-primary" aria-hidden="true"></i></a>`;
     // Tautan sub-menu mobile: pola yang sama (teks di kiri, panah ">" di kanan)
-    const mLink = (i) => `<a href="${i[0]}" class="mobile-nav-link group/m flex min-h-[44px] items-center justify-between gap-3 rounded-lg px-3 py-3 text-sm ${i[2] ? 'font-semibold text-primary' : 'font-medium text-slate-600'} transition-colors hover:bg-teal-50/70 hover:text-primary active:bg-teal-50">
+    const mLink = (i, j) => `<a href="${i[0]}" style="--j:${j}" class="mobile-nav-link group/m flex min-h-[44px] items-center justify-between gap-3 rounded-lg px-3 py-3 text-sm ${i[2] ? 'font-semibold text-primary' : 'font-medium text-slate-600'} transition-colors hover:bg-teal-50/70 hover:text-primary active:bg-teal-50">
                 <span>${i[1]}</span>
-                <i class="ph ph-caret-right text-sm ${i[2] ? 'text-primary' : 'text-slate-500'} transition duration-150 group-hover/m:translate-x-0.5 group-hover/m:text-primary group-active/m:translate-x-1" aria-hidden="true"></i></a>`;
+                <i class="ph ph-caret-right text-sm ${i[2] ? 'text-primary' : 'text-slate-500'} transition duration-300 ease-out group-hover/m:translate-x-1 group-hover/m:text-primary group-active/m:translate-x-1.5" aria-hidden="true"></i></a>`;
 
     $('nav-desktop').innerHTML = NAV.map((g, k) => `
                 <div class="nav-dropdown relative${g.active ? ' is-active' : ''}" data-open="false">
@@ -359,18 +362,24 @@ const Statistik = (() => {
                         ${g.items.map(dLink).join('')}</div></div>
                 </div>`).join('');
 
+    // Mobile: akordeon dengan tinggi yang beranimasi (.acc-collapse > .acc-inner), bukan lagi atribut hidden
     $('nav-mobile').innerHTML = NAV.map((g, k) => `
-                <div class="overflow-hidden rounded-xl border ${g.active ? 'border-teal-200' : 'border-slate-200'} bg-white">
+                <div class="acc-group overflow-hidden rounded-xl border ${g.active ? 'border-teal-200' : 'border-slate-200'} bg-white" data-open="${!!g.active}" style="--g:${k}">
                     <button type="button" data-acc="m${k}" aria-controls="m${k}" aria-expanded="${!!g.active}"
                         class="acc-btn flex min-h-[48px] w-full items-center justify-between rounded-t-xl px-4 py-3 text-left text-sm font-semibold ${g.active ? 'bg-primary text-white' : 'text-slate-700 hover:bg-slate-50'}">
-                        <span class="flex items-center gap-2.5"><i class="ph ph-${g.ic} text-lg" aria-hidden="true"></i>${g.t}</span><i class="chev ph ph-caret-down text-base transition-transform ${g.active ? 'rotate-180' : ''}" aria-hidden="true"></i></button>
-                    <div id="m${k}" ${g.active ? '' : 'hidden'} class="acc-panel divide-y divide-slate-100 border-t border-slate-100 bg-slate-50/60 p-2">
-                        ${g.items.map(mLink).join('')}</div>
+                        <span class="flex items-center gap-2.5"><i class="ph ph-${g.ic} text-lg" aria-hidden="true"></i>${g.t}</span><i class="chev ph ph-caret-down text-base" aria-hidden="true"></i></button>
+                    <div id="m${k}" class="acc-collapse"${g.active ? '' : ' inert'}>
+                        <div class="acc-inner">
+                            <div class="acc-panel divide-y divide-slate-100 border-t border-slate-100 bg-slate-50/60 p-2">
+                                ${g.items.map(mLink).join('')}</div>
+                        </div>
+                    </div>
                 </div>`).join('');
 
     const root = document.documentElement;
     const hdr = document.querySelector('header');
     const rowTop = hdr.querySelector('.hdr-top');
+    const infoBar = hdr.querySelector('.hdr-bar');
     const desktop = matchMedia('(min-width: 1024px)');
 
     /* ----- Dropdown desktop: maksimal satu panel terbuka ----- */
@@ -401,7 +410,7 @@ const Statistik = (() => {
       // Geser panel ke kiri bila akan terpotong tepi layar
       const panel = dd.querySelector('.nav-panel');
       panel.style.left = '';
-      const over = panel.getBoundingClientRect().right - root.clientWidth + 8;
+      const over = dd.getBoundingClientRect().left + panel.offsetWidth - root.clientWidth + 8;
       if (over > 0) panel.style.left = -over + 'px';
     };
 
@@ -463,7 +472,6 @@ const Statistik = (() => {
       behindMenu.forEach((el) => { el.inert = open; });
       btnMobile.setAttribute('aria-expanded', String(open));
       btnMobile.setAttribute('aria-label', open ? 'Tutup menu navigasi' : 'Buka menu navigasi');
-      $('icon-hamburger').className = 'ph text-xl ' + (open ? 'ph-x' : 'ph-list');
       if (open) {
         menuMobile.hidden = backdrop.hidden = false;
         void menuMobile.offsetWidth; // reflow agar transisi berjalan
@@ -474,17 +482,18 @@ const Statistik = (() => {
         menuMobile.dataset.open = backdrop.dataset.open = 'false';
         if (restoreFocus) btnMobile.focus({ preventScroll: true });
         const hide = () => { menuMobile.hidden = backdrop.hidden = true; };
-        if (desktop.matches) hide(); else hideTimer = setTimeout(hide, 180);
+        if (desktop.matches) hide(); else hideTimer = setTimeout(hide, 320);
       }
     };
     btnMobile.addEventListener('click', () => setMobileMenu(!mobileOpen));
     backdrop.addEventListener('click', () => setMobileMenu(false));
     $$('.mobile-nav-link').forEach((a) => a.addEventListener('click', () => setMobileMenu(false)));
     $$('[data-acc]').forEach((btn) => btn.addEventListener('click', () => {
-      const panel = $(btn.dataset.acc);
-      panel.hidden = !panel.hidden;
-      btn.setAttribute('aria-expanded', String(!panel.hidden));
-      btn.querySelector('.chev').classList.toggle('rotate-180', !panel.hidden);
+      const group = btn.closest('.acc-group');
+      const buka = group.dataset.open !== 'true';
+      group.dataset.open = String(buka); // CSS menganimasikan tinggi panel dan memutar chevron
+      $(btn.dataset.acc).inert = !buka;  // panel tertutup tidak bisa difokuskan lewat keyboard
+      btn.setAttribute('aria-expanded', String(buka));
     }));
     document.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape') return;
@@ -519,13 +528,13 @@ const Statistik = (() => {
           else a.removeAttribute('aria-current');
         });
       };
-      // Pita deteksi 40px tepat di bawah bagian header yang menempel
-      const line = (desktop.matches ? hdr.querySelector('.hdr-nav') : rowTop).offsetHeight;
+      // Pita deteksi 40px tepat di bawah baris logo + menu yang menempel (strip info sudah tergulir pergi)
+      const line = rowTop.offsetHeight;
       const sections = new IntersectionObserver((entries) => {
         entries.forEach((en) => inBand[en.isIntersecting ? 'add' : 'delete'](en.target.id));
         mark();
       }, { rootMargin: `-${line}px 0px -${Math.max(0, window.innerHeight - line - 40)}px 0px` });
-      spyIds.forEach((id) => sections.observe($(id)));
+      spyIds.forEach((id) => { const el = $(id); if (el) sections.observe(el); });
       const end = new IntersectionObserver(([en]) => { atEnd = en.isIntersecting; mark(); });
       end.observe(pageEnd);
       observers = [sections, end];
@@ -543,8 +552,8 @@ const Statistik = (() => {
     const onScroll = () => {
       const y = window.scrollY, max = root.scrollHeight - window.innerHeight;
       bar.style.transform = 'scaleX(' + (max > 0 ? Math.min(1, y / max) : 0) + ')';
-      // Desktop: "menempel" setelah baris brand lewat (tingginya diukur, bukan ditebak)
-      hdr.classList.toggle('is-stuck', desktop.matches ? y >= Math.max(1, rowTop.offsetHeight - 1) : y > 8);
+      // Bayangan muncul begitu header benar-benar menempel (di desktop: setelah strip info tergulir pergi)
+      hdr.classList.toggle('is-stuck', y > Math.max(8, infoBar.offsetHeight - 1));
       btnTop.classList.toggle('is-visible', y > 500);
       if (current && Math.abs(y - openedAtY) > 4) closeMenu();
     };
@@ -720,6 +729,262 @@ const Statistik = (() => {
     }
     $('uji-nilai').addEventListener('input', ujiNilai);
     HasilBus.langgan(gambarPeta);
+  }
+
+  /* =====================================================================
+     BAGIAN 4d — LANGKAH PENYELESAIAN MATEMATIS (membaca hasil dari HasilBus)
+     ===================================================================== */
+  function initLangkah() {
+    const anchor = $('card-visualisasi');
+    if (!anchor || $('langkah-area')) return;
+
+    const S = Statistik;
+    const f = (x, d = 4) => S.formatAngka(x, d);
+    const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const SUB = '₀₁₂₃₄₅₆₇₈₉';
+    const xi = (i) => 'x' + String(i).split('').map((c) => SUB[+c]).join('');
+    const METODE = { linear: 'Interpolasi linear (Excel)', halves: 'Median dua belahan', letak: 'Letak i(n + 1) / 4' };
+    const KEL = [['all', 'Semua'], ['pusat', 'Pemusatan'], ['sebaran', 'Sebaran'], ['posisi', 'Posisi & outlier']];
+    const TAG = { f: 'Rumus', p: 'Hitung', r: 'Hasil' };
+
+    function susun(h) {
+      const s = h.terurut, n = h.n, sampel = h.jenis === 'sample', m = Math.floor(n / 2);
+      const p = (v) => (v < 0 ? '(' + f(v) + ')' : f(v));
+      const deret = (a, sep = ' + ', depan = 3) => (a.length <= depan + 2 ? a.map(p).join(sep)
+        : a.slice(0, depan).map(p).join(sep) + sep + '…' + sep + p(a[a.length - 1]));
+      const items = [];
+      const add = (no, g, nama, notasi, nilai, baris) => items.push({ no, g, nama, notasi, nilai, baris });
+
+      /* Pemusatan */
+      add(1, 'pusat', 'Jumlah data', 'n', f(n, 0), [['f', 'n = banyaknya data valid'], ['r', 'n = ' + f(n, 0)]]);
+      add(2, 'pusat', 'Total nilai', 'Σx', f(h.jumlah), [['f', 'Σx = x₁ + x₂ + … + xₙ'], ['p', '= ' + deret(s)], ['r', '= ' + f(h.jumlah)]]);
+      add(3, 'pusat', 'Mean (rata-rata)', 'x̄', f(h.mean), [['f', 'x̄ = Σx / n'], ['p', '= ' + f(h.jumlah) + ' / ' + f(n, 0)], ['r', '= ' + f(h.mean)]]);
+      add(4, 'pusat', 'Median', 'Me', f(h.median), [
+        ['p', 'Data terurut: ' + deret(s, ', ')],
+        ...(n % 2
+          ? [['f', 'n = ' + n + ' (ganjil) → Me = data ke-(n + 1)/2 = ' + xi(m + 1)], ['r', '= ' + f(h.median)]]
+          : [['f', 'n = ' + n + ' (genap) → Me = (data ke-n/2 + data ke-(n/2 + 1)) / 2'],
+          ['p', '= (' + xi(m) + ' + ' + xi(m + 1) + ') / 2'], ['p', '= (' + f(s[m - 1]) + ' + ' + f(s[m]) + ') / 2'], ['r', '= ' + f(h.median)]])]);
+      const md = h.modus;
+      add(5, 'pusat', 'Modus', 'Mo', md.ada ? md.nilai.slice(0, 3).map((x) => f(x)).join(', ') : 'Tidak ada',
+        md.ada
+          ? [['p', 'Frekuensi tertinggi = ' + md.frekuensi + '× (muncul pada ' + md.banyak + ' nilai)'],
+          ['r', 'Mo = ' + md.nilai.slice(0, 8).map((x) => f(x)).join(', ') + (md.banyak > 8 ? ', …' : '')]]
+          : [['p', 'Tidak ada nilai yang frekuensinya lebih tinggi dari yang lain'], ['r', 'Tidak ada modus']]);
+
+      /* Sebaran */
+      add(6, 'sebaran', 'Nilai minimum', 'min', f(h.min), [['f', 'min = x₁ (nilai terkecil pada data terurut)'], ['r', '= ' + f(h.min)]]);
+      add(7, 'sebaran', 'Nilai maksimum', 'max', f(h.max), [['f', 'max = ' + xi(n) + ' (nilai terbesar pada data terurut)'], ['r', '= ' + f(h.max)]]);
+      add(8, 'sebaran', 'Range (jangkauan)', 'R', f(h.range), [['f', 'R = max − min'], ['p', '= ' + f(h.max) + ' − ' + p(h.min)], ['r', '= ' + f(h.range)]]);
+
+      const ssd = h.variansPopulasi * n, lbl = sampel ? 'sampel' : 'populasi', sv = sampel ? 's²' : 'σ²', ss = sampel ? 's' : 'σ';
+      const suku = (x) => '(' + f(x) + ' − ' + f(h.mean) + ')²', kuad = (x) => f((x - h.mean) ** 2);
+      const daftar = (g) => (s.length <= 5 ? s.map(g).join(' + ') : s.slice(0, 2).map(g).join(' + ') + ' + … + ' + g(s[s.length - 1]));
+      add(9, 'sebaran', 'Varians (' + lbl + ')', sv, h.varians === null ? 'n/a' : f(h.varians), [
+        ['f', sampel ? 's² = Σ(x − x̄)² / (n − 1)' : 'σ² = Σ(x − x̄)² / n'],
+        ['p', 'x̄ = ' + f(h.mean)], ['p', 'Σ(x − x̄)² = ' + daftar(suku)], ['p', '= ' + daftar(kuad)], ['p', '= ' + f(ssd)],
+        ...(h.varians === null
+          ? [['r', 'Tidak terdefinisi: n − 1 = 0 (hanya 1 data)']]
+          : [['p', sv + ' = ' + f(ssd) + ' / ' + (sampel ? '(' + n + ' − 1)' : n)], ['r', '= ' + f(h.varians)]])]);
+      add(10, 'sebaran', 'Standar deviasi (' + lbl + ')', ss, h.sd === null ? 'n/a' : f(h.sd),
+        h.sd === null
+          ? [['f', ss + ' = √' + sv], ['r', 'Tidak terdefinisi: varians sampel butuh minimal 2 data']]
+          : [['f', ss + ' = √' + sv], ['p', '= √' + f(h.varians)], ['r', '= ' + f(h.sd)]]);
+
+      /* Posisi & outlier */
+      function kuartilL(pp, nama, val) {
+        const tp = pp === 0.25 ? '1' : '3', out = [];
+        if (n === 1) return [['r', nama + ' = x₁ = ' + f(val) + ' (hanya 1 data)']];
+        if (h.metodeKuartil === 'halves') {
+          const bawah = pp < 0.5, off = bawah ? 0 : (n % 2 ? m + 1 : m), len = bawah ? m : n - off;
+          out.push(['f', 'Median dua belahan: ' + nama + ' = median belahan ' + (bawah ? 'bawah' : 'atas')],
+            ['p', 'Belahan ' + (bawah ? 'bawah' : 'atas') + ' = ' + xi(off + 1) + ' … ' + xi(off + len) + ' (' + len + ' data' + (n % 2 ? '; median ' + xi(m + 1) + ' tidak ikut' : '') + ')']);
+          if (len % 2) out.push(['p', nama + ' = ' + xi(off + (len + 1) / 2)]);
+          else { const a = off + len / 2; out.push(['p', nama + ' = (' + xi(a) + ' + ' + xi(a + 1) + ') / 2 = (' + f(s[a - 1]) + ' + ' + f(s[a]) + ') / 2']); }
+        } else if (h.metodeKuartil === 'letak') {
+          const pos = pp * (n + 1);
+          out.push(['f', 'Metode letak: posisi = i(n + 1) / 4, i = ' + tp], ['p', 'posisi = ' + tp + ' × (' + n + ' + 1) / 4 = ' + f(pos)]);
+          if (pos <= 1) out.push(['p', 'posisi ≤ 1 → ' + nama + ' = x₁']);
+          else if (pos >= n) out.push(['p', 'posisi ≥ n → ' + nama + ' = ' + xi(n)]);
+          else {
+            const lo = Math.floor(pos), fr = pos - lo;
+            if (!fr) out.push(['p', 'posisi tepat di ' + xi(lo)]);
+            else out.push(['p', 'terletak antara ' + xi(lo) + ' = ' + f(s[lo - 1]) + ' dan ' + xi(lo + 1) + ' = ' + f(s[lo])],
+              ['p', nama + ' = ' + xi(lo) + ' + ' + f(fr) + ' × (' + xi(lo + 1) + ' − ' + xi(lo) + ')'],
+              ['p', '= ' + f(s[lo - 1]) + ' + ' + f(fr) + ' × (' + f(s[lo]) + ' − ' + f(s[lo - 1]) + ')']);
+          }
+        } else {
+          const pos = (n - 1) * pp, lo = Math.floor(pos), fr = pos - lo;
+          out.push(['f', 'Interpolasi linear (Excel): posisi = (n − 1) × p + 1'], ['p', 'posisi = (' + n + ' − 1) × ' + f(pp) + ' + 1 = ' + f(pos + 1)]);
+          if (!fr || lo + 1 >= n) out.push(['p', 'posisi tepat di ' + xi(lo + 1)]);
+          else out.push(['p', 'terletak antara ' + xi(lo + 1) + ' = ' + f(s[lo]) + ' dan ' + xi(lo + 2) + ' = ' + f(s[lo + 1])],
+            ['p', nama + ' = ' + xi(lo + 1) + ' + ' + f(fr) + ' × (' + xi(lo + 2) + ' − ' + xi(lo + 1) + ')'],
+            ['p', '= ' + f(s[lo]) + ' + ' + f(fr) + ' × (' + f(s[lo + 1]) + ' − ' + f(s[lo]) + ')']);
+        }
+        out.push(['r', nama + ' = ' + f(val)]);
+        return out;
+      }
+      add(11, 'posisi', 'Kuartil 1', 'Q1', f(h.q1), kuartilL(0.25, 'Q1', h.q1));
+      add(12, 'posisi', 'Kuartil 3', 'Q3', f(h.q3), kuartilL(0.75, 'Q3', h.q3));
+      add(13, 'posisi', 'Interquartile range', 'IQR', f(h.iqr), [['f', 'IQR = Q3 − Q1'], ['p', '= ' + f(h.q3) + ' − ' + p(h.q1)], ['r', '= ' + f(h.iqr)]]);
+      add(14, 'posisi', 'Deteksi outlier (Tukey)', '1,5 × IQR', h.outlier.length ? h.outlier.length + ' outlier' : 'Tidak ada', [
+        ['f', 'Pagar bawah = Q1 − 1,5 × IQR'], ['p', '= ' + f(h.q1) + ' − 1,5 × ' + f(h.iqr)], ['r', '= ' + f(h.pagarBawah)],
+        ['f', 'Pagar atas = Q3 + 1,5 × IQR'], ['p', '= ' + f(h.q3) + ' + 1,5 × ' + f(h.iqr)], ['r', '= ' + f(h.pagarAtas)],
+        ['f', 'Outlier jika x < ' + f(h.pagarBawah) + ' atau x > ' + f(h.pagarAtas)],
+        h.outlier.length
+          ? ['r', 'Outlier: ' + h.outlier.slice(0, 10).map((x) => f(x)).join(', ') + (h.outlier.length > 10 ? ', …' : '') + ' (' + h.outlier.length + ' nilai di luar pagar)']
+          : ['r', 'Nilai terkecil ' + f(h.min) + ' dan terbesar ' + f(h.max) + ' berada di dalam pagar → tidak ada outlier']]);
+
+      const urut = s.length <= 40 ? s.map((x) => f(x)).join(', ') : s.slice(0, 20).map((x) => f(x)).join(', ') + ', …, ' + s.slice(-5).map((x) => f(x)).join(', ');
+      return { items, n, prep: { data: urut, basis: sampel ? 'Sampel (n − 1)' : 'Populasi (n)', metode: METODE[h.metodeKuartil] || METODE.linear } };
+    }
+
+    function teksLengkap(m) {
+      const o = ['Langkah penyelesaian matematis: Statistik Deskriptif', '', 'Data terurut (n = ' + m.n + '): ' + m.prep.data,
+        'Basis varians & SD: ' + m.prep.basis, 'Metode kuartil: ' + m.prep.metode, ''];
+      m.items.forEach((it) => { o.push(it.no + '. ' + it.nama + ' (' + it.notasi + ')'); it.baris.forEach((b) => o.push('   ' + b[1])); });
+      return o.join('\n');
+    }
+
+    const sec = document.createElement('section');
+    sec.id = 'langkah-area';
+    sec.className = 'panel p-5 sm:p-6';
+    sec.setAttribute('aria-labelledby', 'langkah-judul');
+    sec.innerHTML = `<div class="lk">
+      <div class="lk-head">
+        <div class="flex items-center gap-3">
+          <span class="ico-badge"><i class="ph ph-function" aria-hidden="true"></i></span>
+          <div><h2 id="langkah-judul" class="font-display text-lg font-bold">Langkah penyelesaian matematis</h2>
+            <p class="text-xs text-slate-500">Rumus, substitusi angka, dan hasil tiap ukuran dari data Anda</p></div>
+        </div>
+        <div class="lk-actions">
+          <button id="lk-toggle" type="button" class="btn btn-sm" disabled><i class="ph ph-arrows-in-line-vertical text-[13px]" aria-hidden="true"></i><span>Tutup semua</span></button>
+          <button id="lk-copy" type="button" class="btn btn-sm btn-tint" disabled><i class="ph ph-copy text-[13px]" aria-hidden="true"></i><span>Salin langkah</span></button>
+        </div>
+      </div>
+      <div class="vz-tabs lk-tabs" role="tablist" aria-label="Kelompok ukuran"><span class="vz-ind"></span>${KEL.map(([k, l], i) =>
+      `<button type="button" class="vz-tab" role="tab" data-f="${k}" aria-selected="${i === 0}">${esc(l)}</button>`).join('')}</div>
+      <div id="lk-prep" class="lk-prep" hidden></div>
+      <div id="lk-list" class="lk-list" data-f="all" aria-live="polite"></div>
+    </div>`;
+    anchor.before(sec);
+
+    const list = $('lk-list'), prep = $('lk-prep'), tabs = $$('.vz-tab', sec), ind = sec.querySelector('.vz-ind');
+    const btnToggle = $('lk-toggle'), btnCopy = $('lk-copy');
+    let model = null, filter = 'all', terbuka = null;
+
+    const kosong = () => {
+      model = null;
+      sec.dataset.state = 'empty';
+      prep.hidden = true;
+      btnToggle.disabled = btnCopy.disabled = true;
+      list.innerHTML = '<div class="vz-empty lk-empty"><i class="ph ph-function" aria-hidden="true"></i><p>Masukkan data lalu tekan <strong>Proses &amp; hitung statistik</strong> untuk melihat rumus dan langkah penyelesaian tiap ukuran.</p></div>';
+    };
+    const tampak = () => $$('.lk-item', list).filter((e) => filter === 'all' || e.dataset.g === filter);
+    const labelToggle = () => {
+      const semua = tampak().length > 0 && tampak().every((e) => e.dataset.open === 'true');
+      btnToggle.querySelector('span').textContent = semua ? 'Tutup semua' : 'Buka semua';
+      btnToggle.querySelector('i').className = 'ph text-[13px] ' + (semua ? 'ph-arrows-in-line-vertical' : 'ph-arrows-out-line-vertical');
+    };
+    const setBuka = (el, buka) => {
+      el.dataset.open = String(buka);
+      el.querySelector('.lk-sum').setAttribute('aria-expanded', String(buka));
+      el.querySelector('.lk-panel').inert = !buka;
+      if (buka) terbuka.add(+el.dataset.no); else terbuka.delete(+el.dataset.no);
+    };
+
+    function render(h) {
+      if (!h) return kosong();
+      model = susun(h);
+      sec.dataset.state = 'ready';
+      if (!terbuka) terbuka = new Set(model.items.map((it) => it.no));
+      prep.innerHTML = '<div><b>Data terurut</b> (n = ' + model.n + '): ' + esc(model.prep.data) + '</div><div><b>Basis varians &amp; SD:</b> ' + esc(model.prep.basis) +
+        ' &nbsp;·&nbsp; <b>Metode kuartil:</b> ' + esc(model.prep.metode) + '</div>';
+      prep.hidden = false;
+      list.innerHTML = model.items.map((it, i) => {
+        const buka = terbuka.has(it.no);
+        const rows = it.baris.map((b, j) => `<div class="lk-row ${b[0]}" style="--r:${j}"><span class="lk-tag">${j && it.baris[j - 1][0] === b[0] ? '' : TAG[b[0]]}</span><code>${esc(b[1])}</code></div>`).join('');
+        return `<div class="lk-item" data-g="${it.g}" data-no="${it.no}" data-open="${buka}" style="--i:${i}">
+          <button type="button" class="lk-sum" aria-expanded="${buka}" aria-controls="lk-p${it.no}">
+            <span class="lk-no">${it.no}</span><span class="lk-name">${esc(it.nama)}<em>${esc(it.notasi)}</em></span><b class="lk-val">${esc(it.nilai)}</b><i class="ph ph-caret-down lk-caret" aria-hidden="true"></i></button>
+          <div class="lk-panel" id="lk-p${it.no}"${buka ? '' : ' inert'}><div class="lk-inner"><div class="lk-code">${rows}</div></div></div></div>`;
+      }).join('');
+      btnToggle.disabled = btnCopy.disabled = false;
+      labelToggle();
+    }
+
+    const letakInd = () => {
+      const on = tabs.find((b) => b.getAttribute('aria-selected') === 'true');
+      if (!on || !on.offsetWidth) return;
+      ind.style.width = on.offsetWidth + 'px';
+      ind.style.transform = 'translateX(' + on.offsetLeft + 'px)';
+    };
+    const pilih = (k) => {
+      filter = k;
+      list.dataset.f = k;
+      tabs.forEach((b) => b.setAttribute('aria-selected', String(b.dataset.f === k)));
+      letakInd();
+      if (!KURANGI) tampak().forEach((e, i) => { e.style.setProperty('--n', i); ulang(e, 'lk-pop'); });
+      labelToggle();
+    };
+    tabs.forEach((b, i) => {
+      b.addEventListener('click', () => pilih(b.dataset.f));
+      b.addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        const t = tabs[(i + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length];
+        t.focus();
+        t.click();
+      });
+    });
+    new ResizeObserver(letakInd).observe(sec);
+    if (document.fonts) document.fonts.ready.then(letakInd);
+    letakInd();
+
+    list.addEventListener('click', (e) => {
+      const sum = e.target.closest('.lk-sum');
+      if (!sum) return;
+      const el = sum.parentElement;
+      setBuka(el, el.dataset.open !== 'true');
+      labelToggle();
+    });
+    btnToggle.addEventListener('click', () => {
+      const buka = !(tampak().length > 0 && tampak().every((e) => e.dataset.open === 'true'));
+      tampak().forEach((e) => setBuka(e, buka));
+      labelToggle();
+    });
+
+    const toast = (pesan) => {
+      const t = $('anim-toast');
+      if (!t) return;
+      const i = document.createElement('i');
+      i.className = 'ph ph-check-circle';
+      t.replaceChildren(i, document.createTextNode(pesan));
+      t.classList.add('on');
+      clearTimeout(toast.t);
+      toast.t = setTimeout(() => t.classList.remove('on'), 2000);
+    };
+    const salin = (teks) => (navigator.clipboard && isSecureContext ? navigator.clipboard.writeText(teks) : Promise.reject()).catch(() => {
+      const ta = document.createElement('textarea');
+      ta.value = teks;
+      ta.style.cssText = 'position:fixed;opacity:0';
+      document.body.append(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      ta.remove();
+      if (!ok) throw new Error('salin gagal');
+    });
+    btnCopy.addEventListener('click', () => {
+      if (!model) return;
+      const span = btnCopy.querySelector('span');
+      salin(teksLengkap(model)).then(() => {
+        span.textContent = 'Tersalin ✓';
+        btnCopy.classList.add('btn-ok');
+        toast('Langkah penyelesaian disalin ke papan klip');
+        setTimeout(() => { span.textContent = 'Salin langkah'; btnCopy.classList.remove('btn-ok'); }, 1500);
+      }, () => { span.textContent = 'Gagal menyalin'; setTimeout(() => { span.textContent = 'Salin langkah'; }, 1500); });
+    });
+
+    HasilBus.langgan(render);
   }
 
   /* =====================================================================
@@ -1452,20 +1717,9 @@ const Statistik = (() => {
         if (!ok) throw new Error('salin gagal');
       });
 
-    /* ---------- 1. Pembuka halaman + footer saat digulir ---------- */
-    // Banner judul (section#judul-halaman): ikon → lencana → judul → deskripsi → chip
-    const hero = $('judul-halaman')?.closest('section');
-    if (hero && !KURANGI) {
-      const ikon = hero.querySelector('.grid > span[aria-hidden="true"]');
-      [
-        [ikon, 'ico-pop', 0],
-        [hero.querySelector('.grid > span:not([aria-hidden])'), 'in-up', 70],
-        [$('judul-halaman'), 'in-up', 140],
-        [hero.querySelector('.grid > p'), 'in-up', 220],
-        ...$$('ul > li', hero).map((li, i) => [li, 'in-up', 300 + i * 70]),
-      ].forEach(([e, k, d]) => { if (e) { e.classList.add(k); e.style.setProperty('--d', d + 'ms'); } });
-      if (ikon) ikon.classList.add('hero-ico');
-    }
+    /* ---------- 1. Footer muncul saat digulir ----------
+ Animasi banner judul kini murni CSS (statistika.css bagian 13), dipakai bersama probabilitas.html. */
+
     if ('IntersectionObserver' in window) {
       document.documentElement.classList.add('js-rv');
       const io = new IntersectionObserver((es) => es.forEach((e) => {
@@ -1649,8 +1903,44 @@ const Statistik = (() => {
     ['rek-level', 'rek-n'].forEach((id) => pantau($(id), () => ulang($(id), 'flash')));
   }
 
+  /* =====================================================================
+     IKON BANNER INTERAKTIF (animasi saat disentuh / diklik)
+     Gaya ada di css/statistika.css (.banner-ico, .is-press, .is-pop).
+     ===================================================================== */
+  function initIkonBanner() {
+    const ico = document.querySelector('[aria-labelledby="judul-halaman"] > div.grid > :first-child');
+    if (!ico) return;
+    ico.classList.add('banner-ico');
+
+    let popTimer = 0, releaseTimer = 0, pressedAt = 0;
+
+    const pop = () => {
+      ico.classList.remove('is-pop');
+      void ico.offsetWidth; // paksa reflow agar animasi bisa diulang
+      ico.classList.add('is-pop');
+      clearTimeout(popTimer);
+      popTimer = setTimeout(() => ico.classList.remove('is-pop'), 800);
+    };
+
+    const lepas = () => {
+      // tahan posisi miring minimal 380 ms supaya ketukan cepat tetap terlihat
+      const tunggu = Math.max(0, 380 - (Date.now() - pressedAt));
+      clearTimeout(releaseTimer);
+      releaseTimer = setTimeout(() => ico.classList.remove('is-press'), tunggu);
+    };
+
+    ico.addEventListener('pointerdown', () => {
+      pressedAt = Date.now();
+      clearTimeout(releaseTimer);
+      ico.classList.add('is-press');
+      pop();
+    });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach((t) => ico.addEventListener(t, lepas));
+    ico.addEventListener('contextmenu', (e) => e.preventDefault()); // tekan lama di HP
+  }
+
   /* ---------- Titik masuk ----------
-     Urutan penting: pelanggan HasilBus (rekomendasi, peta) harus terpasang SEBELUM
+     Urutan penting: pelanggan HasilBus (rekomendasi, peta, langkah) harus terpasang SEBELUM
      initStatistik() supaya hasil awal (mis. textarea yang dipulihkan peramban) ikut tergambar;
      animasi dipasang terakhir agar hanya bereaksi pada perubahan berikutnya. */
   siap(() => {
@@ -1658,8 +1948,10 @@ const Statistik = (() => {
     initHalaman();
     initRekomendasi();
     initPeta();
+    initLangkah();
     initStatistik();
     initAnimasi();
+    initIkonBanner();
   });
 })();
 

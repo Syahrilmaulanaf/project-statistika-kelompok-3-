@@ -62,61 +62,78 @@
         class="fixed left-0 top-0 z-[60] h-[3px] w-full origin-left bg-gradient-to-r from-primary via-teal-400 to-amber-400"
         style="transform:scaleX(0)"></div>
 
-    <!-- ============ HEADER ============ -->
+        <!-- ============ HEADER ============
+         Desktop (>=1024px): strip info akademik di atas (ikut tergulir pergi, muncul lagi di paling atas),
+         lalu baris logo + menu utama rata kanan yang tetap menempel.
+         Mobile & tablet: baris logo + tombol menu; info akademik ada di dalam lembar menu. -->
     <header class="site-header">
+
+        <!-- Strip info akademik (desktop saja) -->
+        <div class="hdr-bar hidden lg:block">
+            <div class="wrap flex h-full items-center justify-end">
+                <ul class="flex items-center gap-6 text-xs" aria-label="Informasi akademik">
+                    <li class="flex items-center gap-2 whitespace-nowrap">
+                        <i class="ph ph-graduation-cap text-[15px] text-primary" aria-hidden="true"></i>
+                        <span class="text-slate-500">Program Studi:</span>
+                        <span class="font-semibold text-on-surface">Teknik Informatika · Semester 3</span>
+                    </li>
+                    <li class="flex items-center gap-2 whitespace-nowrap">
+                        <i class="ph ph-clipboard-text text-[15px] text-primary" aria-hidden="true"></i>
+                        <span class="text-slate-500">Proyek Akademik:</span>
+                        <span class="font-semibold text-on-surface">UTS Statistika · Kelompok 3</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Baris utama: logo (kiri) + menu (kanan) -->
         <div class="hdr-top">
-            <div class="wrap flex h-full items-center justify-between gap-3">
+            <div class="wrap flex h-full items-center justify-between gap-3 lg:gap-6">
                 <a href="statistika.html" class="flex min-w-0 items-center gap-3 rounded-lg">
                     <img src="images/favicon.ico.svg" alt="Logo Statistika UNPER" width="40" height="40"
                         class="h-10 w-10 shrink-0 rounded-full object-cover shadow-sm" />
                     <span class="flex min-w-0 flex-col">
-                        <span class="truncate font-display text-base font-bold leading-6 lg:text-lg">Statistika</span>
+                        <span class="truncate font-display text-base font-bold leading-6 lg:text-lg">StatKit</span>
                         <span class="truncate text-xs font-medium leading-4 text-primary">Universitas Perjuangan
                             Tasikmalaya</span>
                     </span>
                 </a>
 
-                <!-- Informasi Akademik -->
-                <ul class="hidden shrink-0 items-center gap-2 lg:flex xl:gap-8" aria-label="Informasi akademik">
-                    <li class="flex items-center gap-2" title="Program Studi: Teknik Informatika · Semester 3">
-                        <span
-                            class="flex h-9 w-9 items-center justify-center rounded-full border border-teal-200 bg-teal-50/70 text-primary"><i
-                                class="ph ph-graduation-cap text-base" aria-hidden="true"></i></span>
-                        <span
-                            class="sr-only text-xs leading-4 xl:not-sr-only xl:flex xl:flex-col xl:whitespace-nowrap"><span
-                                class="text-slate-600">Program Studi</span> <span class="font-semibold">Teknik
-                                Informatika · Semester 3</span></span>
-                    </li>
-                    <li class="flex items-center gap-2" title="Proyek Akademik: UTS Statistika · Kelompok 3">
-                        <span
-                            class="flex h-9 w-9 items-center justify-center rounded-full border border-teal-200 bg-teal-50/70 text-primary"><i
-                                class="ph ph-clipboard-text text-base" aria-hidden="true"></i></span>
-                        <span
-                            class="sr-only text-xs leading-4 xl:not-sr-only xl:flex xl:flex-col xl:whitespace-nowrap"><span
-                                class="text-slate-600">Proyek Akademik</span> <span class="font-semibold">UTS Statistika
-                                · Kelompok 3</span></span>
-                    </li>
-                </ul>
+                <!-- Menu utama desktop: sebaris dengan logo, rata kanan (diisi dari NAV di js/probabilitas.js) -->
+                <nav class="hidden shrink-0 lg:block" aria-label="Menu utama">
+                    <div id="nav-desktop" class="flex items-center gap-2"></div>
+                </nav>
 
                 <button id="btn-toggle-mobile-menu" type="button" aria-expanded="false"
                     aria-controls="mobile-dropdown-menu" aria-label="Buka menu navigasi"
-                    class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white transition-colors hover:bg-slate-50 lg:hidden">
-                    <i id="icon-hamburger" class="ph ph-list text-xl" aria-hidden="true"></i>
+                    class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white hover:bg-slate-50 lg:hidden">
+                    <i id="icon-hamburger" class="ph ph-list menu-ico menu-ico-open text-xl" aria-hidden="true"></i>
+                    <i class="ph ph-x menu-ico menu-ico-close text-xl" aria-hidden="true"></i>
                 </button>
             </div>
         </div>
 
-        <!-- Navigasi desktop (diisi dari NAV di js/probabilitas.js) -->
-        <nav class="hdr-nav hidden lg:block" aria-label="Menu utama">
-            <div class="wrap flex h-full items-center gap-4">
-                <div id="nav-desktop" class="flex items-center gap-2"></div>
-            </div>
-        </nav>
-
-        <!-- Navigasi mobile (accordion) -->
+        <!-- Menu mobile: akordeon + info akademik -->
         <div id="mobile-dropdown-menu" hidden data-open="false" class="lg:hidden">
             <div class="wrap pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-4">
                 <nav id="nav-mobile" class="flex flex-col gap-2" aria-label="Menu navigasi mobile"></nav>
+
+                <ul class="mt-4 flex flex-col gap-3 border-t border-slate-100 pt-4" aria-label="Informasi akademik">
+                    <li class="flex items-center gap-3">
+                        <span
+                            class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-teal-200 bg-teal-50/70 text-primary"><i
+                                class="ph ph-graduation-cap text-base" aria-hidden="true"></i></span>
+                        <span class="flex flex-col text-xs leading-4"><span class="text-slate-600">Program
+                                Studi</span><span class="font-semibold">Teknik Informatika · Semester 3</span></span>
+                    </li>
+                    <li class="flex items-center gap-3">
+                        <span
+                            class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-teal-200 bg-teal-50/70 text-primary"><i
+                                class="ph ph-clipboard-text text-base" aria-hidden="true"></i></span>
+                        <span class="flex flex-col text-xs leading-4"><span class="text-slate-600">Proyek
+                                Akademik</span><span class="font-semibold">UTS Statistika · Kelompok 3</span></span>
+                    </li>
+                </ul>
             </div>
         </div>
     </header>
@@ -130,8 +147,8 @@
         <section aria-labelledby="judul-halaman"
             class="relative isolate overflow-hidden rounded-2xl bg-gradient-to-br from-[#004f48] via-primary to-[#00776d] p-5 text-white shadow-[0_18px_40px_-18px_rgba(0,104,95,.65)] sm:p-7 lg:p-8">
 
-            <!-- Ilustrasi peluang: dua dadu dan koin (statis). Disembunyikan di layar kecil agar tidak berdempetan dengan lencana -->
-            <svg class="pointer-events-none absolute right-6 top-3 -z-10 hidden h-12 w-auto text-white opacity-25 sm:block lg:right-8 lg:top-6 lg:h-24 xl:h-36"
+            <!-- Dekorasi latar: dua dadu dan koin. Posisi dan ukuran sama dengan ilustrasi batang di statistika.html -->
+            <svg class="pointer-events-none absolute bottom-0 right-4 -z-10 h-28 w-auto text-white opacity-[.16] sm:right-8 sm:h-36 lg:h-44"
                 viewBox="0 0 192 126" fill="none" stroke="currentColor" stroke-width="5" aria-hidden="true">
                 <g transform="rotate(-12 46 80)">
                     <rect x="14" y="48" width="64" height="64" rx="15" />
@@ -163,25 +180,23 @@
                 </span>
 
                 <span
-                    class="col-start-2 row-start-1 inline-flex items-center gap-1.5 justify-self-start whitespace-nowrap rounded-full bg-amber-400 px-3 py-1 text-xs font-bold text-slate-900">
+                    class="col-start-2 row-start-1 inline-flex items-center gap-1.5 justify-self-end whitespace-nowrap rounded-full bg-amber-400 px-3 py-1 text-xs font-bold text-slate-900 sm:justify-self-start">
                     <i class="ph ph-note-pencil text-[14px]" aria-hidden="true"></i>Soal UTS 2
                 </span>
 
                 <h1 id="judul-halaman"
-                    class="col-span-2 font-display text-[26px] font-bold leading-tight tracking-tight sm:col-span-1 sm:col-start-2 sm:text-[32px] lg:text-4xl text-balance">
+                    class="col-span-2 font-display text-[26px] font-bold leading-tight tracking-tight text-balance sm:col-span-1 sm:col-start-2 sm:text-[32px] lg:text-4xl">
                     Probabilitas, Teorema Bayes &amp; Distribusi
                 </h1>
 
                 <p
-                    class="col-span-2 max-w-2xl text-sm leading-relaxed text-teal-50 sm:col-span-1 sm:col-start-2 sm:text-[15px] text-pretty">
+                    class="col-span-2 max-w-2xl text-sm leading-relaxed text-pretty text-teal-50 sm:col-span-1 sm:col-start-2 sm:text-[15px]">
                     Hitung peluang kejadian tunggal, gabungan, peluang bersyarat, inferensi Teorema Bayes, serta
                     distribusi diskrit Binomial &amp; Poisson lengkap dengan visualisasi dan langkah matematis.
                 </p>
             </div>
 
-            <div
-                class="mt-5 flex flex-col items-start gap-3 border-t border-white/15 pt-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
-                <!-- Chip fitur: turun ke baris berikutnya di layar sempit agar semuanya terlihat -->
+            <div class="mt-5 flex flex-col items-start gap-3 border-t border-white/15 pt-4">
                 <ul aria-label="Fitur utama" class="flex flex-wrap gap-2">
                     <li
                         class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-white/10 px-3 py-1 text-xs font-semibold ring-1 ring-inset ring-white/20">
@@ -431,6 +446,16 @@
                         class="rounded-xl border border-teal-200/70 bg-teal-50/50 px-4 py-3 text-xs leading-relaxed text-slate-700">
                         Masukkan nilai P(A ∩ B) dan P(B) lalu tekan hitung.
                     </p>
+
+                    <div class="flex flex-col gap-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-semibold text-slate-600">Langkah penyelesaian matematis</span>
+                            <button type="button" data-copy-pre="cond-walkthrough" class="btn btn-sm">
+                                <i class="ph ph-copy text-[13px]" aria-hidden="true"></i><span>Salin langkah</span>
+                            </button>
+                        </div>
+                        <pre id="cond-walkthrough" tabindex="0" class="walkthrough-box">–</pre>
+                    </div>
                 </div>
             </div>
         </section>
@@ -660,6 +685,16 @@
                     <p id="bin-interpretasi"
                         class="rounded-xl border border-slate-200/80 bg-slate-50 px-3.5 py-3 text-xs leading-relaxed text-slate-700">
                     </p>
+
+                    <div class="flex flex-col gap-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-semibold text-slate-600">Langkah penyelesaian matematis</span>
+                            <button type="button" data-copy-pre="bin-walkthrough" class="btn btn-sm">
+                                <i class="ph ph-copy text-[13px]" aria-hidden="true"></i><span>Salin langkah</span>
+                            </button>
+                        </div>
+                        <pre id="bin-walkthrough" tabindex="0" class="walkthrough-box">–</pre>
+                    </div>
                 </article>
 
                 <!-- C2. DISTRIBUSI POISSON -->
@@ -728,6 +763,16 @@
                     <p id="poi-interpretasi"
                         class="rounded-xl border border-slate-200/80 bg-slate-50 px-3.5 py-3 text-xs leading-relaxed text-slate-700">
                     </p>
+
+                    <div class="flex flex-col gap-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-semibold text-slate-600">Langkah penyelesaian matematis</span>
+                            <button type="button" data-copy-pre="poi-walkthrough" class="btn btn-sm">
+                                <i class="ph ph-copy text-[13px]" aria-hidden="true"></i><span>Salin langkah</span>
+                            </button>
+                        </div>
+                        <pre id="poi-walkthrough" tabindex="0" class="walkthrough-box">–</pre>
+                    </div>
                 </article>
             </div>
         </section>
@@ -811,6 +856,16 @@
                             (sumbu-x logaritmik)</div>
                         <div id="chart-sim" class="w-full"></div>
                     </div>
+
+                    <div class="flex flex-col gap-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-semibold text-slate-600">Langkah penyelesaian matematis</span>
+                            <button type="button" data-copy-pre="sim-walkthrough" class="btn btn-sm">
+                                <i class="ph ph-copy text-[13px]" aria-hidden="true"></i><span>Salin langkah</span>
+                            </button>
+                        </div>
+                        <pre id="sim-walkthrough" tabindex="0" class="walkthrough-box">–</pre>
+                    </div>
                 </div>
             </div>
         </section>
@@ -877,7 +932,7 @@
             </div>
 
             <p class="mt-8 border-t border-slate-800 pt-6 text-center text-xs leading-relaxed text-slate-400">
-                © 2026 Aplikasi Statistika — Kelompok 3 Teknik Informatika Semester 3 · Universitas Perjuangan
+                © 2026 Kelompok 3 · Teknik Informatika Semester 3 · Universitas Perjuangan
                 Tasikmalaya
             </p>
         </div>
